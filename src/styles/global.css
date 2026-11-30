@@ -800,5 +800,33 @@ button {
 .welcome-hero p { margin: 2px 0 0; color: var(--color-text); opacity: 0.85; font-size: 15px; }
 .welcome-hero .bell { align-self: flex-start; }
 
+/* Demo: panel de control (datos de ejemplo). */
+.demo-panel { display: grid; gap: 14px; }
+.demo-panel-note { margin: 0; font-size: 13px; font-weight: 700; color: var(--color-muted); text-align: center; }
+.demo-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.demo-tile { display: grid; gap: 2px; padding: 14px; border-radius: 18px; background: var(--color-surface); border: 1px solid var(--color-border); }
+.demo-tile-main { border-color: rgba(139, 92, 246, 0.7); }
+.demo-tile span, .demo-tile small { font-size: 13px; color: var(--color-muted); font-weight: 600; }
+.demo-tile strong { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; }
+.demo-card { padding: 16px 14px; border-radius: 20px; background: var(--color-surface); border: 1px solid var(--color-border); }
+.demo-card h2 { margin: 0 0 4px; font-size: 17px; }
+.demo-reading { margin: 0 0 6px; font-size: 14px; color: var(--color-muted); }
+.demo-reading strong { color: var(--color-text); }
+.demo-card svg { display: block; width: 100%; height: auto; overflow: visible; }
+.demo-grid { stroke: rgba(255, 255, 255, 0.09); stroke-width: 1; }
+.demo-area { fill: var(--color-accent); opacity: 0.14; }
+.demo-line { fill: none; stroke: var(--color-accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.demo-cursor { stroke: rgba(255, 255, 255, 0.3); stroke-width: 1; stroke-dasharray: 3 3; }
+.demo-dot { fill: var(--color-accent); stroke: var(--color-surface); stroke-width: 2; }
+.demo-axis { fill: var(--color-muted); font-size: 11px; font-weight: 600; }
+.demo-value { fill: var(--color-text); font-size: 13px; font-weight: 800; }
+.demo-card svg rect { cursor: pointer; }
+.demo-moves { list-style: none; margin: 6px 0 0; padding: 0; }
+.demo-moves li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--color-border); }
+.demo-moves li div { display: grid; gap: 2px; min-width: 0; }
+.demo-moves strong { font-size: 14.5px; }
+.demo-moves span { font-size: 13px; color: var(--color-muted); }
+.demo-moves em { font-style: normal; font-weight: 800; color: var(--color-lime); white-space: nowrap; }
+
 /* Demo: boton para pasar de reservar a ver las reservas. */
 .demo-switch { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--gradient); color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }

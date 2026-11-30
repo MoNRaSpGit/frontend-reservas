@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { DemoPanel } from "./components/DemoPanel";
 import { SalonHeader } from "./components/SalonHeader";
 import { fetchDemoReservations } from "./peluqueria.client";
 import type { PeluqueriaReservation, PeluqueriaSalon } from "./peluqueria.types";
@@ -17,6 +18,7 @@ function dayLabel(key: string) {
 export function DemoReservationsPage({ salon }: { salon: PeluqueriaSalon }) {
   const [reservations, setReservations] = useState<PeluqueriaReservation[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [tab, setTab] = useState<"reservas" | "panel">("reservas");
 
   useEffect(() => {
     let cancelled = false;
@@ -56,16 +58,28 @@ export function DemoReservationsPage({ salon }: { salon: PeluqueriaSalon }) {
       <div className="peluqueria-page">
         <header className="peluqueria-header">
           <h1>
-            Ver <span className="grad">reservas</span>
+            {tab === "reservas" ? "Ver " : "Panel de "}
+            <span className="grad">{tab === "reservas" ? "reservas" : "control"}</span>
           </h1>
         </header>
 
-        {failed ? <p className="status-text status-error">No se pudieron cargar las reservas.</p> : null}
-        {!reservations && !failed ? <p className="status-text">Cargando…</p> : null}
-        {reservations && reservations.length === 0 ? <p className="status-text">Todavía no hay reservas.</p> : null}
+        <nav className="admin-tabs" aria-label="Secciones">
+          <button type="button" className={tab === "reservas" ? "admin-tab admin-tab-active" : "admin-tab"} onClick={() => setTab("reservas")}>
+            Reservas
+          </button>
+          <button type="button" className={tab === "panel" ? "admin-tab admin-tab-active" : "admin-tab"} onClick={() => setTab("panel")}>
+            Panel de control
+          </button>
+        </nav>
+
+        {tab === "panel" ? <DemoPanel /> : null}
+
+        {tab === "reservas" && failed ? <p className="status-text status-error">No se pudieron cargar las reservas.</p> : null}
+        {tab === "reservas" && !reservations && !failed ? <p className="status-text">Cargando…</p> : null}
+        {tab === "reservas" && reservations && reservations.length === 0 ? <p className="status-text">Todavía no hay reservas.</p> : null}
 
         <ul className="res-list">
-          {(reservations ?? []).map((reservation, index) => (
+          {(tab === "reservas" ? (reservations ?? []) : []).map((reservation, index) => (
             <li key={reservation.id} className={index === 0 ? "res-card res-card-fresh" : "res-card"}>
               <div className="res-time">{reservation.time}</div>
               <div className="res-info">
