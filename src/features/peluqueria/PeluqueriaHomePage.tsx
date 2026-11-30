@@ -95,7 +95,8 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
   return (
     <div className="peluqueria-page">
       <button type="button" className="back-link" onClick={() => setSelectedBarber(null)}>
-        ← Cambiar peluquero
+        {/* En una barberia se dice "barbero" (30/11/2026); segun el nombre del local. */}
+        ← Cambiar {/barber/i.test(salon.name) ? "barbero" : "peluquero"}
       </button>
 
       <header className="peluqueria-header">
@@ -107,7 +108,7 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
 
       {confirmedMessage ? <p className="confirmed-banner">{confirmedMessage}</p> : null}
 
-      {salonDays.length === 0 ? <p className="status-text">Esta peluquería todavía no cargó sus horarios.</p> : null}
+      {salonDays.length === 0 ? <p className="status-text">Este local todavía no cargó sus horarios.</p> : null}
 
       <div className="day-picker">
         {salonDays.map((day) => (
