@@ -58,6 +58,13 @@ export async function createReservation(
   }
 }
 
+// Solo la demo: reservas sin iniciar sesion, para mostrar como llegan.
+export async function fetchDemoReservations(): Promise<PeluqueriaReservation[]> {
+  const response = await fetch(buildUrl("/demo/reservations"), { cache: "no-cache" });
+  if (!response.ok) throw new Error("No se pudieron cargar las reservas.");
+  return readJson<PeluqueriaReservation[]>(response);
+}
+
 export async function loginOwner(username: string, password: string): Promise<{ user: PeluqueriaOwner; token: string }> {
   const response = await fetch(buildUrl("/auth/login"), {
     method: "POST",

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { DemoReservationsPage } from "./DemoReservationsPage";
 import { PeluqueriaAdminPage } from "./PeluqueriaAdminPage";
 import { PeluqueriaHomePage } from "./PeluqueriaHomePage";
 import { PeluqueriaLoginPage } from "./PeluqueriaLoginPage";
@@ -13,15 +14,19 @@ import type { PeluqueriaSalon } from "./peluqueria.types";
 //   (sin hash) o #admin -> entrada del DUEÑO: login, y si ya tiene sesion
 //                           pasa directo al panel de su local (25/11/2026)
 // La demo para mostrar a prospectos vive ahora en #/demo.
-type Route = { slug: string | null; admin: boolean };
+//   #/demo/ver          -> solo la demo: ver las reservas sin login
+type Route = { slug: string | null; admin: boolean; view: boolean };
+
+// El unico local con "Ir a administrador" sin login (para mostrar la app).
+const DEMO_SLUG = "demo";
 
 const LOGIN_HEADER = { name: "Reservas", logoUrl: null };
 
 function readRoute(): Route {
   const hash = window.location.hash.replace(/^#\/?/, "");
-  if (hash === "" || hash === "admin") return { slug: null, admin: true };
+  if (hash === "" || hash === "admin") return { slug: null, admin: true, view: false };
   const [slug, section] = hash.split("/");
-  return { slug: slug?.trim().toLowerCase() || null, admin: section === "admin" };
+  return { slug: slug?.trim().toLowerCase() || null, admin: section === "admin", view: section === "ver" };
 }
 
 type SalonState = { status: "loading" } | { status: "notFound" } | { status: "error" } | { status: "ready"; salon: PeluqueriaSalon };
@@ -116,9 +121,21 @@ export function PeluqueriaApp() {
     );
   }
 
+  const isDemo = salon.slug === DEMO_SLUG;
+  if (isDemo && route.view) return <DemoReservationsPage salon={salon} />;
+
   return (
     <>
-      <SalonHeader salon={salon} />
+      <SalonHeader
+        salon={salon}
+        menu={
+          isDemo ? (
+            <a className="demo-switch" href={`#/${DEMO_SLUG}/ver`}>
+              Ir a administrador
+            </a>
+          ) : undefined
+        }
+      />
       <PeluqueriaHomePage salon={salon} />
     </>
   );
