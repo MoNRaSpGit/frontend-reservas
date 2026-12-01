@@ -130,7 +130,7 @@ export function PeluqueriaAdminPage({ salon, session, onLogout }: { salon: Peluq
         {/* El panel usa TODAS las reservas del local, no las filtradas. */}
         {tab === "panel" ? (
           reservations ? (
-            <RealPanel salonSlug={salon.slug} reservations={reservations} />
+            <RealPanel salonSlug={salon.slug} barbers={salon.barbers} showSunday={Boolean(salon.schedule.days["0"]?.length)} reservations={reservations} />
           ) : (
             <p className="status-text">{errorMessage ?? "Cargando..."}</p>
           )

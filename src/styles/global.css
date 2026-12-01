@@ -818,10 +818,18 @@ button {
 .demo-reading strong { color: var(--color-text); }
 .demo-card svg { display: block; width: 100%; height: auto; overflow: visible; }
 .demo-grid { stroke: rgba(255, 255, 255, 0.09); stroke-width: 1; }
-.demo-area { fill: var(--color-accent); opacity: 0.14; }
-.demo-line { fill: none; stroke: var(--color-accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-.demo-cursor { stroke: rgba(255, 255, 255, 0.3); stroke-width: 1; stroke-dasharray: 3 3; }
-.demo-dot { fill: var(--color-accent); stroke: var(--color-surface); stroke-width: 2; }
+/* Panel semanal: flechas, total, un color por barbero y dia elegido. */
+.week-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.week-nav div { display: grid; justify-items: center; gap: 1px; }
+.week-nav strong { font-size: 17px; }
+.week-nav span { font-size: 13px; color: var(--color-muted); font-weight: 600; }
+.week-nav button { width: 44px; height: 44px; border-radius: 14px; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font-size: 24px; line-height: 1; cursor: pointer; }
+.week-nav button:disabled { opacity: 0.3; cursor: default; }
+.week-total { grid-column: 1 / -1; }
+.demo-tile .week-barber { display: flex; align-items: center; gap: 7px; color: var(--color-text); font-size: 14px; }
+.week-barber i { width: 12px; height: 12px; border-radius: 4px; flex: 0 0 auto; }
+.week-reading { line-height: 1.5; margin-bottom: 10px; }
+.week-selected { fill: rgba(255, 255, 255, 0.07); }
 .demo-axis { fill: var(--color-muted); font-size: 11px; font-weight: 600; }
 .demo-value { fill: var(--color-text); font-size: 13px; font-weight: 800; }
 .demo-card svg rect { cursor: pointer; }
