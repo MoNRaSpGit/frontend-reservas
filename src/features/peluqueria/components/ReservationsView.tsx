@@ -40,7 +40,19 @@ function groupByDay(items: PeluqueriaReservation[]) {
   return [...groups.entries()].sort(([a], [b]) => a.localeCompare(b));
 }
 
-function ReservationCard({ reservation, salonName, isFresh, showBarber }: { reservation: PeluqueriaReservation; salonName: string; isFresh: boolean; showBarber: boolean }) {
+function ReservationCard({
+  reservation,
+  salonName,
+  isFresh,
+  showBarber,
+  onCancel
+}: {
+  reservation: PeluqueriaReservation;
+  salonName: string;
+  isFresh: boolean;
+  showBarber: boolean;
+  onCancel: (reservation: PeluqueriaReservation) => void;
+}) {
   const date = parseKey(reservation.date);
   const label = `${WEEKDAYS[date.getDay()]} ${date.getDate()} ${MONTHS[date.getMonth()]}`;
   const message = `Hola ${reservation.clientName}, te escribimos de ${salonName} por tu turno del ${label} a las ${reservation.time}.`;
@@ -48,6 +60,9 @@ function ReservationCard({ reservation, salonName, isFresh, showBarber }: { rese
 
   return (
     <li className={isFresh ? "res-card res-card-fresh" : "res-card"}>
+      <button type="button" className="res-cancel" aria-label={`Cancelar el turno de ${reservation.clientName}`} onClick={() => onCancel(reservation)}>
+        ✕
+      </button>
       <div className="res-time">{reservation.time}</div>
       <div className="res-info">
         <strong className="res-name">
@@ -86,12 +101,14 @@ export function ReservationsView({
   reservations,
   freshIds,
   salonName,
-  onGoToLink
+  onGoToLink,
+  onCancel
 }: {
   reservations: PeluqueriaReservation[];
   freshIds: Set<number>;
   salonName: string;
   onGoToLink: () => void;
+  onCancel: (reservation: PeluqueriaReservation) => void;
 }) {
   const now = new Date();
   const todayKey = dateKeyOf(now);
@@ -130,7 +147,7 @@ export function ReservationsView({
             </h2>
             <ul className="res-list">
               {items.map((reservation) => (
-                <ReservationCard key={reservation.id} reservation={reservation} salonName={salonName} isFresh={freshIds.has(reservation.id)} showBarber={showBarber} />
+                <ReservationCard key={reservation.id} reservation={reservation} salonName={salonName} isFresh={freshIds.has(reservation.id)} showBarber={showBarber} onCancel={onCancel} />
               ))}
             </ul>
           </section>
@@ -153,7 +170,7 @@ export function ReservationsView({
                     .slice()
                     .sort((a, b) => a.time.localeCompare(b.time))
                     .map((reservation) => (
-                      <ReservationCard key={reservation.id} reservation={reservation} salonName={salonName} isFresh={false} showBarber={showBarber} />
+                      <ReservationCard key={reservation.id} reservation={reservation} salonName={salonName} isFresh={false} showBarber={showBarber} onCancel={onCancel} />
                     ))}
                 </ul>
               </section>

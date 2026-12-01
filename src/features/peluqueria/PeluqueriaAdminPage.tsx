@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { AddTurnModal } from "./components/AddTurnModal";
+import { CancelTurnModal } from "./components/CancelTurnModal";
 import { RealPanel } from "./components/RealPanel";
 import { SalonHeader } from "./components/SalonHeader";
 import { SettingsPanel } from "./components/SettingsPanel";
@@ -44,6 +45,7 @@ export function PeluqueriaAdminPage({ salon, session, onLogout }: { salon: Peluq
   const [isAdding, setIsAdding] = useState(false);
   const [ownIds, setOwnIds] = useState<number[]>([]);
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
+  const [toCancel, setToCancel] = useState<PeluqueriaReservation | null>(null);
 
   const load = useCallback(() => {
     fetchAdminReservations(session.token)
@@ -151,7 +153,21 @@ export function PeluqueriaAdminPage({ salon, session, onLogout }: { salon: Peluq
             + Agregar turno
           </button>
         ) : null}
-        {tab === "reservas" && savedMessage ? <p className="confirmed-banner">✔ Agendado: {savedMessage}</p> : null}
+        {tab === "reservas" && savedMessage ? <p className="confirmed-banner">✔ {savedMessage}</p> : null}
+        {toCancel ? (
+          <CancelTurnModal
+            token={session.token}
+            reservation={toCancel}
+            onClose={() => setToCancel(null)}
+            onCancelled={() => {
+              setReservations((current) => current?.filter((item) => item.id !== toCancel.id) ?? current);
+              setSavedMessage(`Turno cancelado: ${toCancel.clientName}, ${toCancel.time}`);
+              setToCancel(null);
+              load();
+            }}
+            onUnauthorized={onLogout}
+          />
+        ) : null}
         {isAdding && reservations ? (
           <AddTurnModal
             salon={salon}
@@ -160,7 +176,7 @@ export function PeluqueriaAdminPage({ salon, session, onLogout }: { salon: Peluq
             onClose={() => setIsAdding(false)}
             onSaved={(id, summary) => {
               setOwnIds((current) => [...current, id]);
-              setSavedMessage(summary);
+              setSavedMessage(`Agendado: ${summary}`);
               setIsAdding(false);
               load();
             }}
@@ -181,7 +197,16 @@ export function PeluqueriaAdminPage({ salon, session, onLogout }: { salon: Peluq
         {tab === "reservas" && !reservations && !errorMessage ? <p className="status-text">Cargando...</p> : null}
 
         {tab === "reservas" && reservations ? (
-          <ReservationsView reservations={visibleReservations ?? reservations} freshIds={freshIds} salonName={salon.name} onGoToLink={() => setTab("link")} />
+          <ReservationsView
+            reservations={visibleReservations ?? reservations}
+            freshIds={freshIds}
+            salonName={salon.name}
+            onGoToLink={() => setTab("link")}
+            onCancel={(reservation) => {
+              setSavedMessage(null);
+              setToCancel(reservation);
+            }}
+          />
         ) : null}
       </div>
     </>
