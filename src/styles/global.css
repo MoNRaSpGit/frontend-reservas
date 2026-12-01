@@ -837,5 +837,16 @@ button {
 /* Tres pestañas del dueño: que entren en el celular. */
 .admin-tabs .admin-tab { flex: 1 1 auto; white-space: nowrap; padding-left: 10px; padding-right: 10px; }
 
+/* Agregar turno (dueño). */
+.add-turn-button { display: block; width: 100%; margin: 4px 0 8px; }
+.modal-card.add-turn { max-height: 92vh; overflow-y: auto; }
+.add-turn-barbers { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+/* El boton de agendar queda siempre a la vista. */
+.add-turn .modal-actions { position: sticky; bottom: 0; padding: 10px 0 4px; background: var(--color-surface); box-shadow: 0 24px 0 var(--color-surface); }
+.add-turn .day-picker, .add-turn .slots-grid { margin-bottom: 14px; }
+.add-turn .slot-button.add-turn-selected { background: var(--gradient); border-color: transparent; color: #fff; }
+.add-turn .slot-button.add-turn-past { opacity: 0.6; }
+.add-turn .slot-busy-label { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 /* Demo: boton para pasar de reservar a ver las reservas. */
 .demo-switch { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--gradient); color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }

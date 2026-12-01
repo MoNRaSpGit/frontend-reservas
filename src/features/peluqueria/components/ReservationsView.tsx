@@ -55,19 +55,26 @@ function ReservationCard({ reservation, salonName, isFresh, showBarber }: { rese
           {isFresh ? <span className="new-pill">NUEVA</span> : null}
         </strong>
         <span className="res-meta">
-          {reservation.clientPhone}
-          {showBarber ? ` · con ${reservation.peluquero}` : ""}
-          {reservation.clientVisits > 1 ? ` · ${reservation.clientVisits}ª visita` : ""}
+          {[
+            reservation.clientPhone,
+            showBarber ? `con ${reservation.peluquero}` : "",
+            reservation.clientVisits > 1 ? `${reservation.clientVisits}ª visita` : ""
+          ]
+            .filter(Boolean)
+            .join(" · ")}
         </span>
       </div>
-      <div className="res-actions">
-        <a className="res-btn res-btn-wa" href={whatsappUrl} target="_blank" rel="noopener noreferrer" aria-label={`Escribirle a ${reservation.clientName} por WhatsApp`}>
-          WhatsApp
-        </a>
-        <a className="res-btn" href={`tel:${reservation.clientPhone.replace(/[^\d+]/g, "")}`} aria-label={`Llamar a ${reservation.clientName}`}>
-          Llamar
-        </a>
-      </div>
+      {/* Un turno cargado por el dueño puede no tener celular. */}
+      {reservation.clientPhone ? (
+        <div className="res-actions">
+          <a className="res-btn res-btn-wa" href={whatsappUrl} target="_blank" rel="noopener noreferrer" aria-label={`Escribirle a ${reservation.clientName} por WhatsApp`}>
+            WhatsApp
+          </a>
+          <a className="res-btn" href={`tel:${reservation.clientPhone.replace(/[^\d+]/g, "")}`} aria-label={`Llamar a ${reservation.clientName}`}>
+            Llamar
+          </a>
+        </div>
+      ) : null}
     </li>
   );
 }

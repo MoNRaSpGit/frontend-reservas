@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { AddTurnModal } from "./components/AddTurnModal";
 import { RealPanel } from "./components/RealPanel";
 import { SalonHeader } from "./components/SalonHeader";
 import { SettingsPanel } from "./components/SettingsPanel";
@@ -40,6 +41,9 @@ export function PeluqueriaAdminPage({ salon, session, onLogout }: { salon: Peluq
   // "Nuevo" se calcula contra lo ultimo visto ANTES de esta visita: durante la
   // visita sigue resaltado y la proxima vez que entre ya no aparece.
   const [lastSeenId] = useState(() => readLastSeen(salon.slug));
+  const [isAdding, setIsAdding] = useState(false);
+  const [ownIds, setOwnIds] = useState<number[]>([]);
+  const [savedMessage, setSavedMessage] = useState<string | null>(null);
 
   const load = useCallback(() => {
     fetchAdminReservations(session.token)
@@ -70,7 +74,8 @@ export function PeluqueriaAdminPage({ salon, session, onLogout }: { salon: Peluq
   }, [load]);
 
   const visibleReservations = reservations && salon.slug === ONE_PER_BARBER_SLUG ? keepNextPerBarber(reservations) : reservations;
-  const fresh = (visibleReservations ?? []).filter((reservation) => reservation.id > lastSeenId);
+  // Los que carga el dueño no cuentan como "reserva nueva".
+  const fresh = (visibleReservations ?? []).filter((reservation) => reservation.id > lastSeenId && !ownIds.includes(reservation.id));
   const freshIds = new Set(fresh.map((reservation) => reservation.id));
 
   const ownerName = session.user.username.charAt(0).toUpperCase() + session.user.username.slice(1);
@@ -132,6 +137,37 @@ export function PeluqueriaAdminPage({ salon, session, onLogout }: { salon: Peluq
         {tab === "link" ? <ShareLinkCard slug={salon.slug} salonName={salon.name} /> : null}
 
         {tab === "config" ? <SettingsPanel token={session.token} worker={workerWord(salon.name)} onUnauthorized={onLogout} /> : null}
+
+        {tab === "reservas" && reservations ? (
+          <button
+            type="button"
+            className="primary-button add-turn-button"
+            onClick={() => {
+              setSavedMessage(null);
+              setIsAdding(true);
+              load();
+            }}
+          >
+            + Agregar turno
+          </button>
+        ) : null}
+        {tab === "reservas" && savedMessage ? <p className="confirmed-banner">✔ Agendado: {savedMessage}</p> : null}
+        {isAdding && reservations ? (
+          <AddTurnModal
+            salon={salon}
+            token={session.token}
+            reservations={reservations}
+            onClose={() => setIsAdding(false)}
+            onSaved={(id, summary) => {
+              setOwnIds((current) => [...current, id]);
+              setSavedMessage(summary);
+              setIsAdding(false);
+              load();
+            }}
+            onReload={load}
+            onUnauthorized={onLogout}
+          />
+        ) : null}
 
         {tab === "reservas" && fresh.length > 0 ? (
           <p className="fresh-banner">

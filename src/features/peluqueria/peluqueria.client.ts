@@ -88,6 +88,22 @@ export async function fetchAdminReservations(token: string): Promise<PeluqueriaR
   return readJson<PeluqueriaReservation[]>(response);
 }
 
+// El dueño carga un turno (cliente que pidio por WhatsApp o cayo al local).
+export async function createOwnerReservation(
+  token: string,
+  input: { barberId: number; date: string; time: string; clientName: string; clientPhone?: string }
+): Promise<{ id: number }> {
+  const response = await fetch(buildUrl("/admin/reservations"), {
+    method: "POST",
+    headers: { ...authHeaders(token), "Content-Type": "application/json" },
+    body: JSON.stringify(input)
+  });
+  if (response.status === 401) throw new PeluqueriaUnauthorizedError("Sesión vencida");
+  if (response.status === 409) throw new PeluqueriaSlotTakenError("Ese horario ya está ocupado. Elegí otro.");
+  if (!response.ok) throw new Error(await readMessage(response, "No se pudo agendar. Probá de nuevo."));
+  return readJson<{ id: number }>(response);
+}
+
 async function adminRequest(token: string, path: string, method: string, body?: unknown, fallback = "No se pudo guardar."): Promise<PeluqueriaAdminSettings> {
   const response = await fetch(buildUrl(path), {
     method,
