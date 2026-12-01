@@ -136,7 +136,7 @@ export function PeluqueriaAdminPage({ salon, session, onLogout }: { salon: Peluq
           )
         ) : null}
 
-        {tab === "link" ? <ShareLinkCard slug={salon.slug} salonName={salon.name} /> : null}
+        {tab === "link" ? <ShareLinkCard token={session.token} slug={salon.slug} salonName={salon.name} /> : null}
 
         {tab === "config" ? <SettingsPanel token={session.token} worker={workerWord(salon.name)} onUnauthorized={onLogout} /> : null}
 

@@ -1,14 +1,16 @@
 import { useState } from "react";
+import { recordOwnerEvent } from "../peluqueria.client";
 
 // Link que el dueño le manda a sus clientes para que reserven. Se arma con la
 // direccion real de la app + el codigo de su local, y se puede copiar o
 // mandar directo por WhatsApp.
-export function ShareLinkCard({ slug, salonName }: { slug: string; salonName: string }) {
+export function ShareLinkCard({ token, slug, salonName }: { token: string; slug: string; salonName: string }) {
   const [copied, setCopied] = useState(false);
   const link = `${window.location.origin}${import.meta.env.BASE_URL}#/${slug}`;
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(`Reservá tu turno en ${salonName} desde acá: ${link}`)}`;
 
   async function copyLink() {
+    recordOwnerEvent(token, "copy_link");
     try {
       await navigator.clipboard.writeText(link);
     } catch {
@@ -38,7 +40,13 @@ export function ShareLinkCard({ slug, salonName }: { slug: string; salonName: st
         <button type="button" className="settings-btn" onClick={() => void copyLink()}>
           {copied ? "¡Copiado!" : "Copiar link"}
         </button>
-        <a className="settings-btn settings-btn-primary share-wa" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+        <a
+          className="settings-btn settings-btn-primary share-wa"
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => recordOwnerEvent(token, "share_whatsapp")}
+        >
           Mandar por WhatsApp
         </a>
       </div>

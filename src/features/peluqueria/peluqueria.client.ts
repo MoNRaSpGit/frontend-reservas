@@ -111,6 +111,18 @@ export async function cancelOwnerReservation(token: string, id: number): Promise
   if (!response.ok && response.status !== 404) throw new Error(await readMessage(response, "No se pudo cancelar. Probá de nuevo."));
 }
 
+// Cuenta (para Logic Lab) los toques del dueño sobre su link. Si falla, no se
+// avisa nada: no puede trabar el copiar. keepalive: sale igual aunque al toque
+// se abra WhatsApp.
+export function recordOwnerEvent(token: string, event: "copy_link" | "share_whatsapp") {
+  void fetch(buildUrl("/admin/events"), {
+    method: "POST",
+    headers: { ...authHeaders(token), "Content-Type": "application/json" },
+    body: JSON.stringify({ event }),
+    keepalive: true
+  }).catch(() => undefined);
+}
+
 async function adminRequest(token: string, path: string, method: string, body?: unknown, fallback = "No se pudo guardar."): Promise<PeluqueriaAdminSettings> {
   const response = await fetch(buildUrl(path), {
     method,
