@@ -41,8 +41,20 @@ export function PeluqueriaApp() {
       setRoute(readRoute());
     }
     window.addEventListener("hashchange", handleHashChange);
+    // Por si la direccion cambio antes de empezar a escuchar.
+    handleHashChange();
     return () => window.removeEventListener("hashchange", handleHashChange);
   }, []);
+
+  // Entrada sin local y con sesion: directo a SU panel. Se hace aca (no al
+  // dibujar) y actualizando la ruta a mano: antes el cambio de direccion podia
+  // pasar sin que nadie lo escuchara y quedaba solo el fondo (01/12/2026).
+  const ownSlug = route.slug === null ? (session?.user.salonSlug ?? null) : null;
+  useEffect(() => {
+    if (!ownSlug) return;
+    window.history.replaceState(null, "", `#/${ownSlug}/admin`);
+    setRoute(readRoute());
+  }, [ownSlug]);
 
   useEffect(() => {
     let cancelled = false;
@@ -82,8 +94,11 @@ export function PeluqueriaApp() {
   // Entrada del dueño sin local en la direccion: login, o directo a su panel.
   if (route.slug === null) {
     if (session) {
-      window.location.replace(`#/${session.user.salonSlug}/admin`);
-      return null;
+      return (
+        <div className="peluqueria-page">
+          <p className="status-text">Cargando…</p>
+        </div>
+      );
     }
     return <PeluqueriaLoginPage salon={LOGIN_HEADER} onLoggedIn={handleLoggedIn} />;
   }

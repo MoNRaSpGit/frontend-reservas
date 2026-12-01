@@ -30,7 +30,10 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (request.mode === "navigate") {
-    event.respondWith(fetch(request).catch(() => caches.match(request)));
+    // "no-cache": preguntar siempre si la pagina cambio. Una pagina guardada de
+    // antes de una publicacion apunta a archivos que ya no existen (pantalla
+    // vacia hasta recargar).
+    event.respondWith(fetch(request.url, { cache: "no-cache", credentials: "same-origin" }).catch(() => caches.match(request)));
     return;
   }
 
