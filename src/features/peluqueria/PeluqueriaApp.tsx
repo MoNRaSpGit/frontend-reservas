@@ -117,7 +117,9 @@ export function PeluqueriaApp() {
     return isOwnerOfThisSalon ? (
       <PeluqueriaAdminPage salon={salon} session={session} onLogout={handleLogout} />
     ) : (
-      <PeluqueriaLoginPage salon={salon} onLoggedIn={handleLoggedIn} />
+      // El ingreso es SIEMPRE generico (01/12/2026): el logo y el nombre del
+      // local aparecen recien con la sesion iniciada (y en su link de clientes).
+      <PeluqueriaLoginPage salon={LOGIN_HEADER} onLoggedIn={handleLoggedIn} />
     );
   }
 
