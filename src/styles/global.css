@@ -720,6 +720,8 @@ button {
 /* Login: ver/ocultar contraseña */
 .password-row { display: flex; gap: 8px; align-items: center; }
 .password-row input { flex: 1; min-width: 0; }
+.remember-row { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 14.5px; font-weight: 600; color: var(--color-muted); cursor: pointer; }
+.remember-row input { width: 20px; height: 20px; margin: 0; accent-color: var(--color-accent); }
 .password-toggle { height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--color-border); background: var(--color-surface-2); color: var(--color-text); font-size: 13px; font-weight: 700; cursor: pointer; }
 
 /* Pestana Link: mas grande y clara; tres pestañas parejas */
@@ -827,6 +829,13 @@ button {
 .demo-moves strong { font-size: 14.5px; }
 .demo-moves span { font-size: 13px; color: var(--color-muted); }
 .demo-moves em { font-style: normal; font-weight: 800; color: var(--color-lime); white-space: nowrap; }
+
+/* Panel real: precio del corte editable. */
+.price-row { display: flex; justify-content: center; align-items: center; gap: 8px; margin-bottom: 6px; color: var(--color-text); font-size: 14.5px; }
+.price-row input { width: 100px; min-height: 40px; padding: 0 10px; border-radius: 12px; border: 1px solid rgba(139, 92, 246, 0.6); background: var(--color-surface-2); color: var(--color-text); font: inherit; font-weight: 800; text-align: center; }
+.demo-moves em.is-pending { color: var(--color-muted); font-size: 13px; }
+/* Tres pestañas del dueño: que entren en el celular. */
+.admin-tabs .admin-tab { flex: 1 1 auto; white-space: nowrap; padding-left: 10px; padding-right: 10px; }
 
 /* Demo: boton para pasar de reservar a ver las reservas. */
 .demo-switch { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--gradient); color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { RealPanel } from "./components/RealPanel";
 import { SalonHeader } from "./components/SalonHeader";
 import { SettingsPanel } from "./components/SettingsPanel";
 import { ReservationsView } from "./components/ReservationsView";
@@ -6,6 +7,7 @@ import { ShareLinkCard } from "./components/ShareLinkCard";
 import { UserMenu } from "./components/UserMenu";
 import { fetchAdminReservations, PeluqueriaUnauthorizedError } from "./peluqueria.client";
 import { readLastSeen, saveLastSeen, type OwnerSession } from "./peluqueria.session";
+import { workerWord } from "./peluqueria.shared";
 import type { PeluqueriaReservation, PeluqueriaSalon } from "./peluqueria.types";
 
 // Panel del dueño de UNA peluqueria (el servidor solo le devuelve las reservas
@@ -14,12 +16,10 @@ import type { PeluqueriaReservation, PeluqueriaSalon } from "./peluqueria.types"
 // como vistas. No depende de permisos del navegador.
 const REFRESH_MS = 15_000;
 
-// MODO DEMO TEMPORAL (25/11/2026, pedido explicito): el panel muestra SOLO la
-// proxima reserva de cada peluquero, aunque haya mas, para no llenar la
-// pantalla de tarjetas mientras se muestra. NO toca la base ni la pantalla de
-// reservar (ahi los horarios ocupados siguen todos tachados). Para volver a
-// mostrar todo: poner DEMO_ONE_PER_BARBER en false (o borrar este bloque).
-const DEMO_ONE_PER_BARBER = true;
+// SOLO EN EL LOCAL DEMO (25/11/2026, pedido explicito): el panel muestra la
+// proxima reserva de cada peluquero, para no llenar la pantalla mientras se
+// muestra. Los locales reales ven TODAS sus reservas (01/12/2026).
+const ONE_PER_BARBER_SLUG = "demo";
 
 function keepNextPerBarber(items: PeluqueriaReservation[]): PeluqueriaReservation[] {
   const today = new Date();
@@ -36,7 +36,7 @@ function keepNextPerBarber(items: PeluqueriaReservation[]): PeluqueriaReservatio
 export function PeluqueriaAdminPage({ salon, session, onLogout }: { salon: PeluqueriaSalon; session: OwnerSession; onLogout: () => void }) {
   const [reservations, setReservations] = useState<PeluqueriaReservation[] | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [tab, setTab] = useState<"reservas" | "link" | "config">("reservas");
+  const [tab, setTab] = useState<"reservas" | "panel" | "link" | "config">("reservas");
   // "Nuevo" se calcula contra lo ultimo visto ANTES de esta visita: durante la
   // visita sigue resaltado y la proxima vez que entre ya no aparece.
   const [lastSeenId] = useState(() => readLastSeen(salon.slug));
@@ -57,11 +57,19 @@ export function PeluqueriaAdminPage({ salon, session, onLogout }: { salon: Peluq
 
   useEffect(() => {
     load();
-    const interval = window.setInterval(load, REFRESH_MS);
-    return () => window.clearInterval(interval);
+    // Con la pantalla oculta no se consulta; al volver, se actualiza al toque.
+    const refresh = () => {
+      if (!document.hidden) load();
+    };
+    const interval = window.setInterval(refresh, REFRESH_MS);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, [load]);
 
-  const visibleReservations = reservations && DEMO_ONE_PER_BARBER ? keepNextPerBarber(reservations) : reservations;
+  const visibleReservations = reservations && salon.slug === ONE_PER_BARBER_SLUG ? keepNextPerBarber(reservations) : reservations;
   const fresh = (visibleReservations ?? []).filter((reservation) => reservation.id > lastSeenId);
   const freshIds = new Set(fresh.map((reservation) => reservation.id));
 
@@ -86,8 +94,8 @@ export function PeluqueriaAdminPage({ salon, session, onLogout }: { salon: Peluq
             </div>
           ) : (
             <div>
-              <h1>{tab === "config" ? "Configuración" : "Link para clientes"}</h1>
-              <p>{tab === "config" ? "Tus peluqueros y tu horario." : "Lo que le mandás a tus clientes."}</p>
+              <h1>{tab === "config" ? "Configuración" : tab === "panel" ? "Panel de control" : "Link para clientes"}</h1>
+              <p>{tab === "config" ? `Tus ${workerWord(salon.name)}s y tu horario.` : tab === "panel" ? "Cómo viene tu trabajo." : "Lo que le mandás a tus clientes."}</p>
             </div>
           )}
           <div className="admin-header-actions">
@@ -104,14 +112,26 @@ export function PeluqueriaAdminPage({ salon, session, onLogout }: { salon: Peluq
           <button type="button" className={tab === "reservas" ? "admin-tab admin-tab-active" : "admin-tab"} onClick={() => setTab("reservas")}>
             Reservas
           </button>
+          <button type="button" className={tab === "panel" ? "admin-tab admin-tab-active" : "admin-tab"} onClick={() => setTab("panel")}>
+            Panel de control
+          </button>
           <button type="button" className={tab === "link" ? "admin-tab admin-tab-active" : "admin-tab"} onClick={() => setTab("link")}>
             Link
           </button>
         </nav>
 
+        {/* El panel usa TODAS las reservas del local, no las filtradas. */}
+        {tab === "panel" ? (
+          reservations ? (
+            <RealPanel salonSlug={salon.slug} reservations={reservations} />
+          ) : (
+            <p className="status-text">{errorMessage ?? "Cargando..."}</p>
+          )
+        ) : null}
+
         {tab === "link" ? <ShareLinkCard slug={salon.slug} salonName={salon.name} /> : null}
 
-        {tab === "config" ? <SettingsPanel token={session.token} onUnauthorized={onLogout} /> : null}
+        {tab === "config" ? <SettingsPanel token={session.token} worker={workerWord(salon.name)} onUnauthorized={onLogout} /> : null}
 
         {tab === "reservas" && fresh.length > 0 ? (
           <p className="fresh-banner">

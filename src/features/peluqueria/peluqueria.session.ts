@@ -32,6 +32,47 @@ export function clearOwnerSession() {
   }
 }
 
+// --- Usuario del dueño recordado para el proximo ingreso ---
+// Solo el nombre de usuario: la contraseña NUNCA se guarda.
+const USERNAME_KEY = "peluqueria.username";
+
+export function loadRememberedUsername(): string {
+  try {
+    return window.localStorage.getItem(USERNAME_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+// "" = olvidarlo.
+export function saveRememberedUsername(username: string) {
+  try {
+    if (username) window.localStorage.setItem(USERNAME_KEY, username);
+    else window.localStorage.removeItem(USERNAME_KEY);
+  } catch {
+    // sin almacenamiento
+  }
+}
+
+// --- Precio del corte (para el panel de control del dueño) ---
+const DEFAULT_CUT_PRICE = 350;
+
+export function loadCutPrice(salonSlug: string): number {
+  try {
+    return Number(window.localStorage.getItem(`peluqueria.cutPrice.${salonSlug}`)) || DEFAULT_CUT_PRICE;
+  } catch {
+    return DEFAULT_CUT_PRICE;
+  }
+}
+
+export function saveCutPrice(salonSlug: string, price: number) {
+  try {
+    window.localStorage.setItem(`peluqueria.cutPrice.${salonSlug}`, String(price));
+  } catch {
+    // sin almacenamiento
+  }
+}
+
 // --- Cliente recordado en ESTE celular (nombre + celular, sin contraseña) ---
 // Solo se usa para rellenar el formulario y preguntar "¿sos vos?": nunca para
 // mostrar datos de nadie. Cada persona recuerda unicamente lo suyo.

@@ -3,7 +3,7 @@ import { BookingModal } from "./components/BookingModal";
 import { PeluqueroPicker } from "./components/PeluqueroPicker";
 import { createReservation, fetchBusySlots, PeluqueriaSlotTakenError } from "./peluqueria.client";
 import { saveRememberedClient } from "./peluqueria.session";
-import { buildSlotsForWeekday, buildUpcomingSalonDays, isSlotInThePast } from "./peluqueria.shared";
+import { buildSlotsForWeekday, buildUpcomingSalonDays, isSlotInThePast, workerWord } from "./peluqueria.shared";
 import type { PeluqueriaBarber, PeluqueriaSalon } from "./peluqueria.types";
 
 export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
@@ -95,8 +95,7 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
   return (
     <div className="peluqueria-page">
       <button type="button" className="back-link" onClick={() => setSelectedBarber(null)}>
-        {/* En una barberia se dice "barbero" (30/11/2026); segun el nombre del local. */}
-        ← Cambiar {/barber/i.test(salon.name) ? "barbero" : "peluquero"}
+        ← Cambiar {workerWord(salon.name)}
       </button>
 
       <header className="peluqueria-header">

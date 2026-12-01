@@ -19,6 +19,11 @@ export const MONTH_LABELS = [
   "Diciembre"
 ];
 
+// En una barberia se dice "barbero"; se decide por el nombre del local.
+export function workerWord(salonName: string): "barbero" | "peluquero" {
+  return /barber/i.test(salonName) ? "barbero" : "peluquero";
+}
+
 export function formatDateKey(date: Date): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");

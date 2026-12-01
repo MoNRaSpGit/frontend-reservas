@@ -24,7 +24,8 @@ const SLOT_OPTIONS = [15, 20, 30, 45, 60, 90, 120];
 // Configuracion del dueño: peluqueros (alta, nombre, activar/desactivar; no
 // se borran para no perder el historial) y horario semanal con turnos de
 // duracion elegible y hasta 2 tramos por dia (ej. 9-13 y 15-19).
-export function SettingsPanel({ token, onUnauthorized }: { token: string; onUnauthorized: () => void }) {
+export function SettingsPanel({ token, worker, onUnauthorized }: { token: string; worker: "barbero" | "peluquero"; onUnauthorized: () => void }) {
+  const Worker = worker.charAt(0).toUpperCase() + worker.slice(1);
   const [settings, setSettings] = useState<PeluqueriaAdminSettings | null>(null);
   const [schedule, setSchedule] = useState<PeluqueriaSchedule | null>(null);
   const [scheduleDirty, setScheduleDirty] = useState(false);
@@ -118,7 +119,7 @@ export function SettingsPanel({ token, onUnauthorized }: { token: string; onUnau
     <div className="settings-panel">
       {message ? <p className={`status-text ${message.kind === "error" ? "status-error" : "settings-ok"}`}>{message.text}</p> : null}
 
-      <h2 className="admin-section-title">Peluqueros</h2>
+      <h2 className="admin-section-title">{Worker}s</h2>
       <ul className="settings-barbers">
         {settings.barbers.map((barber) => {
           const value = editNames[barber.id] ?? barber.name;
@@ -173,15 +174,15 @@ export function SettingsPanel({ token, onUnauthorized }: { token: string; onUnau
         onSubmit={(event) => {
           event.preventDefault();
           if (!newBarber.trim()) return;
-          void run(() => addBarber(token, newBarber), "Peluquero agregado.", true).then(() => setNewBarber(""));
+          void run(() => addBarber(token, newBarber), `${Worker} agregado.`, true).then(() => setNewBarber(""));
         }}
       >
-        <input type="text" value={newBarber} maxLength={60} placeholder="Nuevo peluquero (ej: Mati)" onChange={(event) => setNewBarber(event.target.value)} />
+        <input type="text" value={newBarber} maxLength={60} placeholder={`Nuevo ${worker} (ej: Mati)`} onChange={(event) => setNewBarber(event.target.value)} />
         <button type="submit" className="settings-btn settings-btn-primary" disabled={busy || !newBarber.trim()}>
           Agregar
         </button>
       </form>
-      <p className="settings-hint">Los peluqueros no se borran: desactivarlos los saca del link pero conserva el historial de reservas.</p>
+      <p className="settings-hint">Los {worker}s no se borran: desactivarlos los saca del link pero conserva el historial de reservas.</p>
 
       <h2 className="admin-section-title">Horario</h2>
       <label className="settings-slot">

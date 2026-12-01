@@ -1,13 +1,14 @@
 import { useState, type FormEvent } from "react";
 import { SalonHeader } from "./components/SalonHeader";
 import { loginOwner } from "./peluqueria.client";
-import type { OwnerSession } from "./peluqueria.session";
+import { loadRememberedUsername, saveRememberedUsername, type OwnerSession } from "./peluqueria.session";
 import type { PeluqueriaSalon } from "./peluqueria.types";
 
 // Entrada al panel del dueño. El usuario y la contraseña los crea Logic Lab al
 // dar de alta la peluqueria; cada usuario ve solo las reservas de su local.
 export function PeluqueriaLoginPage({ salon, onLoggedIn }: { salon: Pick<PeluqueriaSalon, "name" | "logoUrl">; onLoggedIn: (session: OwnerSession) => void }) {
-  const [username, setUsername] = useState("");
+  const [username, setUsername] = useState(loadRememberedUsername);
+  const [rememberUsername, setRememberUsername] = useState(true);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -19,7 +20,9 @@ export function PeluqueriaLoginPage({ salon, onLoggedIn }: { salon: Pick<Peluque
     setIsSubmitting(true);
     setErrorMessage(null);
     try {
+      // Mayusculas o minusculas da igual: el servidor pasa todo a minuscula.
       const result = await loginOwner(username.trim(), password.trim());
+      saveRememberedUsername(rememberUsername ? result.user.username : "");
       onLoggedIn(result);
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : "No se pudo iniciar sesión.");
@@ -70,6 +73,11 @@ export function PeluqueriaLoginPage({ salon, onLoggedIn }: { salon: Pick<Peluque
                 {showPassword ? "Ocultar" : "Ver"}
               </button>
             </span>
+          </label>
+
+          <label className="remember-row">
+            <input type="checkbox" checked={rememberUsername} onChange={(event) => setRememberUsername(event.target.checked)} disabled={isSubmitting} />
+            <span>Recordar mi usuario</span>
           </label>
 
           {errorMessage ? <p className="modal-error">{errorMessage}</p> : null}
