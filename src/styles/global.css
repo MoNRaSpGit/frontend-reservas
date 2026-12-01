@@ -792,7 +792,9 @@ button {
 }
 
 /* Cabecera con mas presencia + bienvenida (25/11/2026) */
-.salon-header { padding: 14px 18px; background: linear-gradient(180deg, rgba(36, 30, 66, 0.85), rgba(23, 22, 41, 0.55)); }
+/* position + z-index: sin esto el menu del usuario quedaba tapado por la
+   tarjeta de bienvenida (01/12/2026). Por debajo de los modales (50). */
+.salon-header { position: relative; z-index: 30; padding: 14px 18px; background: linear-gradient(180deg, rgba(36, 30, 66, 0.85), rgba(23, 22, 41, 0.55)); }
 .salon-logo { width: 52px; height: 52px; border-radius: 16px; }
 .salon-name { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
 .welcome-hero { position: relative; margin: 4px 0 18px; padding: 20px 18px; border-radius: 22px; border: 1px solid rgba(139, 92, 246, 0.35); background: radial-gradient(420px 200px at 100% 0%, rgba(255, 61, 154, 0.22), transparent 70%), radial-gradient(380px 220px at 0% 100%, rgba(139, 92, 246, 0.3), transparent 70%), var(--color-surface); overflow: hidden; }
