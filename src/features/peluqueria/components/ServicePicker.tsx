@@ -1,44 +1,79 @@
+import { useState } from "react";
 import type { PeluqueriaServiceItem } from "../peluqueria.types";
-
-type ServicePickerProps = {
-  services: PeluqueriaServiceItem[];
-  onSelect: (service: PeluqueriaServiceItem) => void;
-};
 
 export function formatServicePrice(price: number | null): string {
   return price === null ? "" : `$${price.toLocaleString("es-UY")}`;
 }
 
-// Paso 0 (03/12/2026, locales con servicios, ej. manicura): la clienta elige
-// que se va a hacer, agrupado (Manos / Pies) y con el precio a la vista.
-export function ServicePicker({ services, onSelect }: ServicePickerProps) {
+type ServiceChooserProps = {
+  services: PeluqueriaServiceItem[];
+  selectedId: string;
+  onChange: (serviceId: string) => void;
+  disabled?: boolean;
+};
+
+// "¿Qué te hacés? (opcional)" dentro de la ventana de reserva (03/12/2026,
+// pedido: la reserva sigue siendo por hora; el servicio es un extra). Primero
+// los grupos (Manos / Pies); al tocar uno se despliegan sus opciones. Los
+// precios se ven solo si toca "Ver precios".
+export function ServiceChooser({ services, selectedId, onChange, disabled }: ServiceChooserProps) {
   const groups = [...new Set(services.map((service) => service.group))];
+  const selected = services.find((service) => service.id === selectedId);
+  const [openGroup, setOpenGroup] = useState<string | null>(selected?.group ?? null);
+  const [showPrices, setShowPrices] = useState(false);
+  const hasPrices = services.some((service) => service.price !== null);
 
   return (
-    <div className="peluqueria-page">
-      <header className="peluqueria-header">
-        <h1>
-          ¿Qué te <span className="grad">hacés</span>?
-        </h1>
-        <p>Elegí el servicio y después el día y la hora.</p>
-      </header>
+    <div className="service-chooser">
+      <div className="service-chooser-head">
+        <span>
+          ¿Qué te hacés? <em>(opcional)</em>
+        </span>
+        {hasPrices ? (
+          <button type="button" className="service-prices-link" onClick={() => setShowPrices((current) => !current)}>
+            {showPrices ? "Ocultar precios" : "Ver precios"}
+          </button>
+        ) : null}
+      </div>
 
-      {groups.map((group) => (
-        <section key={group} className="service-group">
-          <h2 className="service-group-title">{group}</h2>
-          <div className="peluquero-picker-list">
-            {services
-              .filter((service) => service.group === group)
-              .map((service) => (
-                <button key={service.id} type="button" className="peluquero-card service-card" onClick={() => onSelect(service)}>
-                  <span className="peluquero-card-nombre">{service.name}</span>
-                  <span className="service-card-price">{formatServicePrice(service.price)}</span>
-                  <span className="peluquero-card-arrow">→</span>
-                </button>
-              ))}
-          </div>
-        </section>
-      ))}
+      <div className="service-chips">
+        {groups.map((group) => (
+          <button
+            key={group}
+            type="button"
+            className={openGroup === group ? "service-chip service-chip-active" : "service-chip"}
+            aria-pressed={openGroup === group}
+            disabled={disabled}
+            onClick={() => {
+              const next = openGroup === group ? null : group;
+              setOpenGroup(next);
+              if (selected && selected.group !== next) onChange("");
+            }}
+          >
+            {group}
+          </button>
+        ))}
+      </div>
+
+      {openGroup ? (
+        <div className="service-options">
+          {services
+            .filter((service) => service.group === openGroup)
+            .map((service) => (
+              <button
+                key={service.id}
+                type="button"
+                className={service.id === selectedId ? "service-option service-option-active" : "service-option"}
+                aria-pressed={service.id === selectedId}
+                disabled={disabled}
+                onClick={() => onChange(service.id === selectedId ? "" : service.id)}
+              >
+                <span>{service.name}</span>
+                {showPrices && service.price !== null ? <strong>{formatServicePrice(service.price)}</strong> : null}
+              </button>
+            ))}
+        </div>
+      ) : null}
     </div>
   );
 }

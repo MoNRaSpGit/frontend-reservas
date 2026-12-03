@@ -874,40 +874,79 @@ button {
 .demo-add-bar .primary-button { width: 100%; max-width: 640px; margin: 0 auto; display: block; padding: 14px; font-size: 16px; }
 .demo-header-actions { display: flex; align-items: center; gap: 10px; }
 
-/* Servicios (03/12/2026, locales como manicura) */
-.service-group + .service-group {
-  margin-top: 22px;
+/* Servicios (03/12/2026): "¿Qué te hacés?" opcional dentro de la reserva */
+.service-chooser {
+  margin-bottom: 14px;
 }
 
-.service-group-title {
-  margin: 0 0 10px;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  text-transform: uppercase;
+.service-chooser-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--color-muted);
 }
 
-.service-card .peluquero-card-nombre {
+.service-chooser-head em {
+  font-style: normal;
+  font-weight: 400;
+}
+
+.service-prices-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--color-accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.service-chips {
+  display: flex;
+  gap: 8px;
+}
+
+.service-chip,
+.service-option {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.service-chip {
   flex: 1;
-}
-
-.service-card-price {
-  font-weight: 800;
-  font-size: 17px;
-  color: var(--color-lime);
-}
-
-.service-chosen {
+  padding: 10px 14px;
+  border-radius: 999px;
+  font-size: 15px;
   font-weight: 700;
-  color: var(--color-text);
 }
 
-.modal-service {
-  display: block;
-  margin-top: 4px;
-  font-weight: 700;
-  color: var(--color-text);
+.service-options {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.service-option {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 15px;
+  text-align: left;
+}
+
+.service-chip-active,
+.service-option-active {
+  border-color: var(--color-accent);
+  background: rgba(139, 92, 246, 0.2);
 }
 
 .modal-field select {

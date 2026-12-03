@@ -1,28 +1,33 @@
 import { useState, type FormEvent } from "react";
 import { clearRememberedClient, loadRememberedClient } from "../peluqueria.session";
+import type { PeluqueriaServiceItem } from "../peluqueria.types";
+import { ServiceChooser } from "./ServicePicker";
 
 type BookingModalProps = {
   dateLabel: string;
   time: string;
   barberName: string;
-  serviceText?: string;
+  services?: PeluqueriaServiceItem[];
   isSubmitting: boolean;
   errorMessage: string | null;
   onCancel: () => void;
-  onConfirm: (clientName: string, clientPhone: string) => void;
+  onConfirm: (clientName: string, clientPhone: string, serviceId?: string) => void;
 };
 
-export function BookingModal({ dateLabel, time, barberName, serviceText, isSubmitting, errorMessage, onCancel, onConfirm }: BookingModalProps) {
+export function BookingModal({ dateLabel, time, barberName, services = [], isSubmitting, errorMessage, onCancel, onConfirm }: BookingModalProps) {
   // Si este celular ya reservo antes, se le pregunta "¿sos vos?" en vez de
   // pedirle todo de nuevo. "No soy yo" borra lo recordado y muestra el formulario.
   const [remembered, setRemembered] = useState(loadRememberedClient);
   const [clientName, setClientName] = useState("");
   const [clientPhone, setClientPhone] = useState("");
+  const [serviceId, setServiceId] = useState("");
+  const chooser =
+    services.length > 0 ? <ServiceChooser services={services} selectedId={serviceId} onChange={setServiceId} disabled={isSubmitting} /> : null;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!clientName.trim() || !clientPhone.trim() || isSubmitting) return;
-    onConfirm(clientName.trim(), clientPhone.trim());
+    onConfirm(clientName.trim(), clientPhone.trim(), serviceId || undefined);
   }
 
   function handleNotMe() {
@@ -36,7 +41,6 @@ export function BookingModal({ dateLabel, time, barberName, serviceText, isSubmi
         <h2 id="booking-modal-title">{remembered ? `¿Sos ${remembered.name}?` : "Reservá tu turno"}</h2>
         <p className="modal-slot-summary">
           {dateLabel} a las <strong>{time}</strong> con {barberName}
-          {serviceText ? <span className="modal-service">{serviceText}</span> : null}
         </p>
 
         {remembered ? (
@@ -46,13 +50,15 @@ export function BookingModal({ dateLabel, time, barberName, serviceText, isSubmi
               <span>{remembered.phone}</span>
             </p>
 
+            {chooser}
+
             {errorMessage ? <p className="modal-error">{errorMessage}</p> : null}
 
             <div className="modal-actions">
               <button type="button" className="ghost-button" onClick={onCancel} disabled={isSubmitting}>
                 Cancelar
               </button>
-              <button type="button" className="primary-button" disabled={isSubmitting} onClick={() => onConfirm(remembered.name, remembered.phone)}>
+              <button type="button" className="primary-button" disabled={isSubmitting} onClick={() => onConfirm(remembered.name, remembered.phone, serviceId || undefined)}>
                 {isSubmitting ? "Reservando…" : "Sí, soy yo"}
               </button>
             </div>
@@ -84,6 +90,8 @@ export function BookingModal({ dateLabel, time, barberName, serviceText, isSubmi
                 disabled={isSubmitting}
               />
             </label>
+
+            {chooser}
 
             <p className="remember-hint">Guardamos tus datos en este celular para que la próxima reserva sea más rápida.</p>
 

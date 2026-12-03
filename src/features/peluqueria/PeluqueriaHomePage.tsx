@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { BookingModal } from "./components/BookingModal";
 import { PeluqueroPicker } from "./components/PeluqueroPicker";
-import { formatServicePrice, ServicePicker } from "./components/ServicePicker";
 import { createReservation, fetchBusySlots, PeluqueriaSlotTakenError } from "./peluqueria.client";
 import { saveRememberedClient } from "./peluqueria.session";
 import { buildSlotsForWeekday, buildUpcomingSalonDays, isSlotInThePast, workerWord } from "./peluqueria.shared";
-import type { PeluqueriaBarber, PeluqueriaSalon, PeluqueriaServiceItem } from "./peluqueria.types";
+import type { PeluqueriaBarber, PeluqueriaSalon } from "./peluqueria.types";
 
 export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
   // Paso 1: elegir peluquero (null = todavia no eligio, se muestra el
@@ -15,11 +14,8 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
   const [pickedBarber, setSelectedBarber] = useState<PeluqueriaBarber | null>(null);
   // Con un solo trabajador no se pregunta "¿con quién?".
   const selectedBarber = pickedBarber ?? (salon.barbers.length === 1 ? salon.barbers[0] : null);
-  // Locales con servicios (ej. manicura): primero se elige el servicio.
+  // Locales con servicios (ej. manicura): se elige, opcional, en la ventana de reserva.
   const services = salon.services ?? [];
-  const [selectedService, setSelectedService] = useState<PeluqueriaServiceItem | null>(null);
-  const needsService = services.length > 0;
-  const serviceText = selectedService ? `${selectedService.name} (${selectedService.group.toLowerCase()})` : "";
 
   const salonDays = useMemo(() => buildUpcomingSalonDays(salon.schedule), [salon.schedule]);
   const [selectedDateKey, setSelectedDateKey] = useState(salonDays[0]?.dateKey ?? "");
@@ -70,7 +66,7 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
     setBookingSlot(time);
   }
 
-  async function handleConfirmBooking(clientName: string, clientPhone: string) {
+  async function handleConfirmBooking(clientName: string, clientPhone: string, serviceId?: string) {
     if (!selectedBarber || !selectedDay || !bookingSlot) return;
     setIsSubmitting(true);
     setBookingError(null);
@@ -82,10 +78,12 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
         time: bookingSlot,
         clientName,
         clientPhone,
-        serviceId: selectedService?.id
+        serviceId
       });
       // El celular se acuerda de ella/el para la proxima vez.
       saveRememberedClient({ name: clientName, phone: clientPhone });
+      const service = services.find((item) => item.id === serviceId);
+      const serviceText = service ? `${service.name} (${service.group.toLowerCase()})` : "";
       setConfirmedMessage(
         `🎉 ¡Listo, ${clientName}! Tu turno${serviceText ? ` de ${serviceText}` : ""} con ${selectedBarber.name} quedó para el ${selectedDay.dayNumber} de ${selectedDay.monthLabel} a las ${bookingSlot}. ¡Te esperamos!`
       );
@@ -95,10 +93,6 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
     } finally {
       setIsSubmitting(false);
     }
-  }
-
-  if (needsService && !selectedService) {
-    return <ServicePicker services={services} onSelect={setSelectedService} />;
   }
 
   if (!selectedBarber) {
@@ -111,21 +105,12 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
         <button type="button" className="back-link" onClick={() => setSelectedBarber(null)}>
           ← Cambiar {workerWord(salon.name)}
         </button>
-      ) : needsService ? (
-        <button type="button" className="back-link" onClick={() => setSelectedService(null)}>
-          ← Cambiar servicio
-        </button>
       ) : null}
 
       <header className="peluqueria-header">
         <h1>
           Turno con <span className="grad">{selectedBarber.name}</span>
         </h1>
-        {selectedService ? (
-          <p className="service-chosen">
-            {selectedService.name} · {selectedService.group} {selectedService.price !== null ? `· ${formatServicePrice(selectedService.price)}` : ""}
-          </p>
-        ) : null}
         <p>Elegí el día y tocá un horario libre.</p>
       </header>
 
@@ -185,7 +170,7 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
           dateLabel={`${selectedDay.weekdayLabel} ${selectedDay.dayNumber} de ${selectedDay.monthLabel}`}
           time={bookingSlot}
           barberName={selectedBarber.name}
-          serviceText={serviceText}
+          services={services}
           isSubmitting={isSubmitting}
           errorMessage={bookingError}
           onCancel={() => setBookingSlot(null)}
