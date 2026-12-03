@@ -3,6 +3,7 @@ import { AddTurnModal } from "./components/AddTurnModal";
 import { CancelTurnModal } from "./components/CancelTurnModal";
 import { RealPanel } from "./components/RealPanel";
 import { SalonHeader } from "./components/SalonHeader";
+import { ServicesPanel } from "./components/ServicesPanel";
 import { SettingsPanel } from "./components/SettingsPanel";
 import { ReservationsView } from "./components/ReservationsView";
 import { ShareLinkCard } from "./components/ShareLinkCard";
@@ -154,7 +155,11 @@ export function PeluqueriaAdminPage({ salon, session, onLogout, onThemeChange }:
         {/* El panel usa TODAS las reservas del local, no las filtradas. */}
         {tab === "panel" ? (
           reservations ? (
-            <RealPanel salonSlug={salon.slug} barbers={salon.barbers} showSunday={Boolean(salon.schedule.days["0"]?.length)} reservations={reservations} />
+            salon.services?.length ? (
+              <ServicesPanel services={salon.services} showSunday={Boolean(salon.schedule.days["0"]?.length)} reservations={reservations} />
+            ) : (
+              <RealPanel salonSlug={salon.slug} barbers={salon.barbers} showSunday={Boolean(salon.schedule.days["0"]?.length)} reservations={reservations} />
+            )
           ) : (
             <p className="status-text">{errorMessage ?? "Cargando..."}</p>
           )
