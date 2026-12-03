@@ -5,7 +5,8 @@ import type { PeluqueriaReservation, PeluqueriaSalon } from "../peluqueria.types
 
 type AddTurnModalProps = {
   salon: PeluqueriaSalon;
-  token: string;
+  // null = demo (sin login).
+  token: string | null;
   reservations: PeluqueriaReservation[];
   onClose: () => void;
   onSaved: (id: number, summary: string) => void;

@@ -65,6 +65,12 @@ export async function fetchDemoReservations(): Promise<PeluqueriaReservation[]> 
   return readJson<PeluqueriaReservation[]>(response);
 }
 
+// Solo la demo (03/12/2026): borra todas sus reservas para mostrarla limpia.
+export async function resetDemoReservations(): Promise<void> {
+  const response = await fetch(buildUrl("/demo/reservations"), { method: "DELETE" });
+  if (!response.ok) throw new Error("No se pudieron borrar las reservas.");
+}
+
 export async function loginOwner(username: string, password: string): Promise<{ user: PeluqueriaOwner; token: string }> {
   const response = await fetch(buildUrl("/auth/login"), {
     method: "POST",
@@ -89,13 +95,14 @@ export async function fetchAdminReservations(token: string): Promise<PeluqueriaR
 }
 
 // El dueño carga un turno (cliente que pidio por WhatsApp o cayo al local).
+// token null = la DEMO (03/12/2026): va por /demo/reservations, sin login.
 export async function createOwnerReservation(
-  token: string,
+  token: string | null,
   input: { barberId: number; date: string; time: string; clientName: string; clientPhone?: string }
 ): Promise<{ id: number }> {
-  const response = await fetch(buildUrl("/admin/reservations"), {
+  const response = await fetch(buildUrl(token ? "/admin/reservations" : "/demo/reservations"), {
     method: "POST",
-    headers: { ...authHeaders(token), "Content-Type": "application/json" },
+    headers: { ...(token ? authHeaders(token) : {}), "Content-Type": "application/json" },
     body: JSON.stringify(input)
   });
   if (response.status === 401) throw new PeluqueriaUnauthorizedError("Sesión vencida");

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { DemoPanel } from "./components/DemoPanel";
 import { SalonHeader } from "./components/SalonHeader";
-import { fetchDemoReservations } from "./peluqueria.client";
+import { AddTurnModal } from "./components/AddTurnModal";
+import { fetchDemoReservations, resetDemoReservations } from "./peluqueria.client";
 import type { PeluqueriaReservation, PeluqueriaSalon } from "./peluqueria.types";
 
 // "Ver reservas" de la DEMO (30/11/2026): sin login y sin carteles, para
@@ -19,6 +20,30 @@ export function DemoReservationsPage({ salon }: { salon: PeluqueriaSalon }) {
   const [reservations, setReservations] = useState<PeluqueriaReservation[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [tab, setTab] = useState<"reservas" | "panel">("reservas");
+  // 03/12/2026: agendar a mano (como Olympia) y resetear para dejarla limpia.
+  const [adding, setAdding] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  function reload() {
+    fetchDemoReservations()
+      .then((items) => {
+        setReservations(items);
+        setFailed(false);
+      })
+      .catch(() => setFailed(true));
+  }
+
+  async function doReset() {
+    try {
+      await resetDemoReservations();
+      setNotice("Listo, la demo quedó sin reservas.");
+      reload();
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "No se pudo resetear.");
+    }
+    setConfirmReset(false);
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -74,6 +99,30 @@ export function DemoReservationsPage({ salon }: { salon: PeluqueriaSalon }) {
 
         {tab === "panel" ? <DemoPanel /> : null}
 
+        {tab === "reservas" ? (
+          <div className="demo-actions">
+            <button type="button" className="primary-button" onClick={() => setAdding(true)}>
+              + Agregar turno
+            </button>
+            {confirmReset ? (
+              <span className="demo-reset-confirm">
+                ¿Borrar todas las reservas?
+                <button type="button" className="ghost-button danger" onClick={() => void doReset()}>
+                  Sí, borrar
+                </button>
+                <button type="button" className="ghost-button" onClick={() => setConfirmReset(false)}>
+                  No
+                </button>
+              </span>
+            ) : (
+              <button type="button" className="ghost-button" onClick={() => setConfirmReset(true)}>
+                Resetear reservas
+              </button>
+            )}
+          </div>
+        ) : null}
+        {tab === "reservas" && notice ? <p className="status-text">{notice}</p> : null}
+
         {tab === "reservas" && failed ? <p className="status-text status-error">No se pudieron cargar las reservas.</p> : null}
         {tab === "reservas" && !reservations && !failed ? <p className="status-text">Cargando…</p> : null}
         {tab === "reservas" && reservations && reservations.length === 0 ? <p className="status-text">Todavía no hay reservas.</p> : null}
@@ -96,6 +145,21 @@ export function DemoReservationsPage({ salon }: { salon: PeluqueriaSalon }) {
           ))}
         </ul>
       </div>
+      {adding ? (
+        <AddTurnModal
+          salon={salon}
+          token={null}
+          reservations={reservations ?? []}
+          onClose={() => setAdding(false)}
+          onSaved={(_id, summary) => {
+            setAdding(false);
+            setNotice("Turno agendado: " + summary);
+            reload();
+          }}
+          onReload={reload}
+          onUnauthorized={() => setAdding(false)}
+        />
+      ) : null}
     </>
   );
 }
