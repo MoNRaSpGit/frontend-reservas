@@ -16,6 +16,13 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
   const selectedBarber = pickedBarber ?? (salon.barbers.length === 1 ? salon.barbers[0] : null);
   // Locales con servicios (ej. manicura): se elige, opcional, en la ventana de reserva.
   const services = salon.services ?? [];
+  // PRUEBA (03/12/2026): Versión 1 (completa) / Versión 2 (simple) para que
+  // la clienta elija. Cuando elija, se saca el selector y queda una sola.
+  const [serviceVersion, setServiceVersion] = useState<1 | 2>(() => (localStorage.getItem("frontend-reservas.serviceVersion") === "2" ? 2 : 1));
+  function changeServiceVersion(version: 1 | 2) {
+    setServiceVersion(version);
+    localStorage.setItem("frontend-reservas.serviceVersion", String(version));
+  }
 
   const salonDays = useMemo(() => buildUpcomingSalonDays(salon.schedule), [salon.schedule]);
   const [selectedDateKey, setSelectedDateKey] = useState(salonDays[0]?.dateKey ?? "");
@@ -66,7 +73,7 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
     setBookingSlot(time);
   }
 
-  async function handleConfirmBooking(clientName: string, clientPhone: string, serviceIds: string[] = []) {
+  async function handleConfirmBooking(clientName: string, clientPhone: string, serviceIds: string[] = [], serviceGroups: string[] = []) {
     if (!selectedBarber || !selectedDay || !bookingSlot) return;
     setIsSubmitting(true);
     setBookingError(null);
@@ -78,14 +85,15 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
         time: bookingSlot,
         clientName,
         clientPhone,
-        serviceIds: serviceIds.length ? serviceIds : undefined
+        serviceIds: serviceIds.length ? serviceIds : undefined,
+        serviceGroups: serviceGroups.length ? serviceGroups : undefined
       });
       // El celular se acuerda de ella/el para la proxima vez.
       saveRememberedClient({ name: clientName, phone: clientPhone });
       const serviceText = services
         .filter((item) => serviceIds.includes(item.id))
         .map((item) => `${item.name} (${item.group.toLowerCase()})`)
-        .join(" y ");
+        .join(" y ") || serviceGroups.map((group) => group.toLowerCase()).join(" y ");
       setConfirmedMessage(
         `🎉 ¡Listo, ${clientName}! Tu turno${serviceText ? ` de ${serviceText}` : ""} con ${selectedBarber.name} quedó para el ${selectedDay.dayNumber} de ${selectedDay.monthLabel} a las ${bookingSlot}. ¡Te esperamos!`
       );
@@ -107,6 +115,22 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
         <button type="button" className="back-link" onClick={() => setSelectedBarber(null)}>
           ← Cambiar {workerWord(salon.name)}
         </button>
+      ) : null}
+
+      {services.length > 0 ? (
+        <div className="version-switch" role="group" aria-label="Versión">
+          {([1, 2] as const).map((version) => (
+            <button
+              key={version}
+              type="button"
+              className={serviceVersion === version ? "version-switch-active" : ""}
+              aria-pressed={serviceVersion === version}
+              onClick={() => changeServiceVersion(version)}
+            >
+              Versión {version}
+            </button>
+          ))}
+        </div>
       ) : null}
 
       <header className="peluqueria-header">
@@ -173,6 +197,7 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
           time={bookingSlot}
           barberName={selectedBarber.name}
           services={services}
+          serviceVersion={serviceVersion}
           isSubmitting={isSubmitting}
           errorMessage={bookingError}
           onCancel={() => setBookingSlot(null)}

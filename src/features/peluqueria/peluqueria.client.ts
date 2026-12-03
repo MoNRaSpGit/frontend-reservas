@@ -42,7 +42,7 @@ export async function fetchBusySlots(slug: string, barberId: number, from: strin
 
 export async function createReservation(
   slug: string,
-  input: { barberId: number; date: string; time: string; clientName: string; clientPhone: string; serviceIds?: string[] }
+  input: { barberId: number; date: string; time: string; clientName: string; clientPhone: string; serviceIds?: string[]; serviceGroups?: string[] }
 ): Promise<void> {
   const response = await fetch(buildUrl(`/salons/${encodeURIComponent(slug)}/reservations`), {
     method: "POST",

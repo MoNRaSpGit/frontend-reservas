@@ -996,3 +996,54 @@ button {
   font-size: 16px;
   color: var(--color-lime);
 }
+
+/* Version 2 de servicios (03/12/2026): botones grandes, una sola opcion. */
+.service-simple-options {
+  display: grid;
+  gap: 8px;
+}
+
+.service-simple-option {
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.service-simple-option-active {
+  border-color: var(--color-accent);
+  background: rgba(139, 92, 246, 0.2);
+}
+
+/* Selector de prueba "Versión 1 / Versión 2" para mostrarle a la clienta. */
+.version-switch {
+  display: inline-flex;
+  gap: 4px;
+  margin: 0 auto 12px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+}
+
+.version-switch button {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.version-switch button.version-switch-active {
+  background: var(--color-accent);
+  color: #fff;
+  font-weight: 600;
+}

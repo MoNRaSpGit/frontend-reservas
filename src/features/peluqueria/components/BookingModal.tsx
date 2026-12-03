@@ -1,35 +1,43 @@
 import { useState, type FormEvent } from "react";
 import { clearRememberedClient, loadRememberedClient } from "../peluqueria.session";
 import type { PeluqueriaServiceItem } from "../peluqueria.types";
-import { ServiceChooser } from "./ServicePicker";
+import { ServiceChooser, SimpleServiceChooser } from "./ServicePicker";
 
 type BookingModalProps = {
   dateLabel: string;
   time: string;
   barberName: string;
   services?: PeluqueriaServiceItem[];
+  // 1 = completa (tipos, precios, total); 2 = simple (Manos / Pies / Manos y pies).
+  serviceVersion?: 1 | 2;
   isSubmitting: boolean;
   errorMessage: string | null;
   onCancel: () => void;
-  onConfirm: (clientName: string, clientPhone: string, serviceIds: string[]) => void;
+  onConfirm: (clientName: string, clientPhone: string, serviceIds: string[], serviceGroups: string[]) => void;
 };
 
-export function BookingModal({ dateLabel, time, barberName, services = [], isSubmitting, errorMessage, onCancel, onConfirm }: BookingModalProps) {
+export function BookingModal({ dateLabel, time, barberName, services = [], serviceVersion = 1, isSubmitting, errorMessage, onCancel, onConfirm }: BookingModalProps) {
   // Si este celular ya reservo antes, se le pregunta "¿sos vos?" en vez de
   // pedirle todo de nuevo. "No soy yo" borra lo recordado y muestra el formulario.
   const [remembered, setRemembered] = useState(loadRememberedClient);
   const [clientName, setClientName] = useState("");
   const [clientPhone, setClientPhone] = useState("");
   const [serviceIds, setServiceIds] = useState<string[]>([]);
+  const [serviceGroups, setServiceGroups] = useState<string[]>([]);
   const chooser =
-    services.length > 0 ? (
+    services.length === 0 ? null : serviceVersion === 2 ? (
+      <SimpleServiceChooser services={services} selectedGroups={serviceGroups} onChange={setServiceGroups} disabled={isSubmitting} />
+    ) : (
       <ServiceChooser services={services} selectedIds={serviceIds} onChange={setServiceIds} time={time} disabled={isSubmitting} />
-    ) : null;
+    );
+  // Solo se manda lo de la version que se ve.
+  const sentIds = serviceVersion === 2 ? [] : serviceIds;
+  const sentGroups = serviceVersion === 2 ? serviceGroups : [];
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!clientName.trim() || !clientPhone.trim() || isSubmitting) return;
-    onConfirm(clientName.trim(), clientPhone.trim(), serviceIds);
+    onConfirm(clientName.trim(), clientPhone.trim(), sentIds, sentGroups);
   }
 
   function handleNotMe() {
@@ -60,7 +68,7 @@ export function BookingModal({ dateLabel, time, barberName, services = [], isSub
               <button type="button" className="ghost-button" onClick={onCancel} disabled={isSubmitting}>
                 Cancelar
               </button>
-              <button type="button" className="primary-button" disabled={isSubmitting} onClick={() => onConfirm(remembered.name, remembered.phone, serviceIds)}>
+              <button type="button" className="primary-button" disabled={isSubmitting} onClick={() => onConfirm(remembered.name, remembered.phone, sentIds, sentGroups)}>
                 {isSubmitting ? "Reservando…" : "Sí, soy yo"}
               </button>
             </div>

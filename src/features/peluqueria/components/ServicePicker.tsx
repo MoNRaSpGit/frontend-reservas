@@ -120,3 +120,50 @@ export function ServiceChooser({ services, selectedIds, onChange, time, disabled
     </div>
   );
 }
+
+type SimpleServiceChooserProps = {
+  services: PeluqueriaServiceItem[];
+  selectedGroups: string[];
+  onChange: (groups: string[]) => void;
+  disabled?: boolean;
+};
+
+// VERSION 2, la simple (03/12/2026): sin tipos ni precios, solo "¿qué te
+// hacés?" con botones grandes: Manos / Pies / Manos y pies. Una sola opcion.
+export function SimpleServiceChooser({ services, selectedGroups, onChange, disabled }: SimpleServiceChooserProps) {
+  const groups = [...new Set(services.map((service) => service.group))];
+  const options: { label: string; groups: string[] }[] = groups.map((group) => ({ label: group, groups: [group] }));
+  if (groups.length === 2) {
+    options.push({ label: `${groups[0]} y ${groups[1].toLowerCase()}`, groups });
+  }
+  const selectedKey = [...selectedGroups].sort().join("|");
+
+  return (
+    <div className="service-chooser">
+      <div className="service-chooser-head">
+        <span>
+          ¿Qué te hacés? <em>(opcional)</em>
+        </span>
+      </div>
+      <div className="service-simple-options">
+        {options.map((option) => {
+          const key = [...option.groups].sort().join("|");
+          const isSelected = key === selectedKey;
+          return (
+            <button
+              key={key}
+              type="button"
+              className={isSelected ? "service-simple-option service-simple-option-active" : "service-simple-option"}
+              aria-pressed={isSelected}
+              disabled={disabled}
+              onClick={() => onChange(isSelected ? [] : option.groups)}
+            >
+              {isSelected ? "✓ " : ""}
+              {option.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
