@@ -227,7 +227,7 @@ export function PeluqueriaAdminPage({ salon, session, onLogout, onThemeChange }:
         {tab === "reservas" && !reservations && !errorMessage ? <p className="status-text">Cargando...</p> : null}
 
         {tab === "reservas" && reservations ? (
-          <OptionalSlotsCard salon={salon} token={session.token} reservations={reservations} onUnauthorized={onLogout} />
+          <OptionalSlotsCard salon={salon} token={session.token} onUnauthorized={onLogout} />
         ) : null}
 
         {tab === "reservas" && reservations ? (

@@ -69,7 +69,9 @@ export function buildUpcomingSalonDays(schedule: PeluqueriaSchedule, from: Date 
   const openDays = Object.keys(schedule.days).length;
   if (openDays === 0) return days;
 
-  for (let guard = 0; days.length < DAYS_AHEAD && guard < 60; guard++) {
+  // maxDays (03/12/2026, Lalita): solo una semana corrida contando hoy.
+  const limit = schedule.maxDays ?? 60;
+  for (let guard = 0; days.length < DAYS_AHEAD && guard < Math.min(60, limit); guard++) {
     if (buildSlotsForWeekday(schedule, cursor.getDay()).length > 0) {
       days.push({
         dateKey: formatDateKey(cursor),

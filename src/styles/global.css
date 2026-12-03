@@ -1174,3 +1174,7 @@ button {
 .optional-slot-open { border-color: rgba(var(--lime-rgb), 0.6); background: rgba(var(--lime-rgb), 0.12); }
 .optional-slot-closed { border-color: rgba(var(--accent-rgb), 0.3); background: var(--color-busy); color: var(--color-muted); text-decoration: line-through; }
 .optional-slot-booked { cursor: default; color: var(--color-muted); }
+.optional-slots-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.optional-slots-card-open { border-color: rgba(var(--lime-rgb), 0.5); }
+.optional-slots-card .optional-slot { min-width: 90px; padding: 10px 16px; }
+.optional-slots-card .optional-slot-closed { text-decoration: none; color: var(--color-text); }

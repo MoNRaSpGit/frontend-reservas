@@ -34,19 +34,12 @@ export async function fetchSalon(slug: string): Promise<PeluqueriaSalon> {
   return readJson<PeluqueriaSalon>(response);
 }
 
-// Turnos activables (03/12/2026): los que la dueña cerro entre dos fechas.
-export async function fetchClosedSlots(token: string, from: string, to: string): Promise<PeluqueriaBusySlot[]> {
-  const response = await fetch(buildUrl(`/admin/closed-slots?from=${from}&to=${to}`), { headers: authHeaders(token) });
-  if (response.status === 401) throw new PeluqueriaUnauthorizedError("Sesión vencida");
-  if (!response.ok) throw new Error("No se pudieron cargar los turnos.");
-  return readJson<PeluqueriaBusySlot[]>(response);
-}
-
-export async function setClosedSlot(token: string, date: string, time: string, closed: boolean): Promise<void> {
-  const response = await fetch(buildUrl("/admin/closed-slots"), {
+// Boton unico (03/12/2026): abre o cierra el turno activable para todos los dias.
+export async function setOptionalOpen(token: string, open: boolean): Promise<void> {
+  const response = await fetch(buildUrl("/admin/optional-open"), {
     method: "PUT",
     headers: { ...authHeaders(token), "Content-Type": "application/json" },
-    body: JSON.stringify({ date, time, closed })
+    body: JSON.stringify({ open })
   });
   if (response.status === 401) throw new PeluqueriaUnauthorizedError("Sesión vencida");
   if (!response.ok) throw new Error(await readMessage(response, "No se pudo guardar."));

@@ -6,6 +6,10 @@ export type PeluqueriaSchedule = {
   days: Record<string, Array<[string, string]>>;
   // Turnos que la dueña abre o cierra cada dia (03/12/2026, Lalita).
   optionalTimes?: string[];
+  // Boton unico: true = abiertos todos los dias. Por defecto cerrados.
+  optionalOpen?: boolean;
+  // Hasta cuantos dias corridos (contando hoy) se puede reservar.
+  maxDays?: number;
 };
 
 export type PeluqueriaBarber = { id: number; name: string };
