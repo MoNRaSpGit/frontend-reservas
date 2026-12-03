@@ -14,18 +14,27 @@ type ServiceChooserProps = {
 };
 
 // "¿Qué te hacés? (opcional)" dentro de la ventana de reserva (03/12/2026).
-// La reserva sigue siendo por hora; esto es un extra. Se puede elegir UNA
-// opcion por grupo (ej. manos Y pies) y abajo se arma el resumen con el total.
+// VERSION 1 (completa). Botones Manos / Pies (muestra SOLO ese grupo) y abajo
+// "Manos y pies" (muestra los dos juntos). Una opcion por grupo; al cambiar de
+// boton se sacan las elegidas de los grupos que ya no se ven. Abajo, el resumen.
 export function ServiceChooser({ services, selectedIds, onChange, time, disabled }: ServiceChooserProps) {
   const groups = [...new Set(services.map((service) => service.group))];
   const selected = services.filter((service) => selectedIds.includes(service.id));
-  const [openGroups, setOpenGroups] = useState<string[]>(() => [...new Set(selected.map((service) => service.group))]);
+  const ALL = "__all__";
+  const [tab, setTab] = useState<string | null>(() => {
+    const chosenGroups = [...new Set(selected.map((service) => service.group))];
+    return chosenGroups.length > 1 ? ALL : (chosenGroups[0] ?? null);
+  });
   const [showPrices, setShowPrices] = useState(false);
   const hasPrices = services.some((service) => service.price !== null);
   const total = selected.reduce((sum, service) => sum + (service.price ?? 0), 0);
+  const visibleGroups = tab === ALL ? groups : tab ? [tab] : [];
 
-  function toggleGroup(group: string) {
-    setOpenGroups((current) => (current.includes(group) ? current.filter((item) => item !== group) : [...current, group]));
+  function chooseTab(next: string) {
+    if (next === tab) return;
+    setTab(next);
+    const keep = new Set(next === ALL ? groups : [next]);
+    onChange(selectedIds.filter((id) => keep.has(services.find((service) => service.id === id)?.group ?? "")));
   }
 
   // Una por grupo: elegir otra del mismo grupo la reemplaza; tocar la elegida la saca.
@@ -37,6 +46,19 @@ export function ServiceChooser({ services, selectedIds, onChange, time, disabled
     const sameGroup = new Set(services.filter((item) => item.group === service.group).map((item) => item.id));
     onChange([...selectedIds.filter((id) => !sameGroup.has(id)), service.id]);
   }
+
+  const tabButton = (key: string, label: string, wide = false) => (
+    <button
+      key={key}
+      type="button"
+      className={`service-tab${wide ? " service-tab-wide" : ""}${tab === key ? " service-tab-active" : ""}`}
+      aria-pressed={tab === key}
+      disabled={disabled}
+      onClick={() => chooseTab(key)}
+    >
+      {label}
+    </button>
+  );
 
   return (
     <div className="service-chooser">
@@ -51,52 +73,37 @@ export function ServiceChooser({ services, selectedIds, onChange, time, disabled
         ) : null}
       </div>
 
-      <div className="service-chips">
-        {groups.map((group) => {
-          const isActive = openGroups.includes(group) || selected.some((service) => service.group === group);
-          return (
-            <button
-              key={group}
-              type="button"
-              className={isActive ? "service-chip service-chip-active" : "service-chip"}
-              aria-expanded={openGroups.includes(group)}
-              disabled={disabled}
-              onClick={() => toggleGroup(group)}
-            >
-              {group}
-            </button>
-          );
-        })}
+      <div className="service-tabs">
+        {groups.map((group) => tabButton(group, group))}
+        {groups.length === 2 ? tabButton(ALL, `${groups[0]} y ${groups[1].toLowerCase()}`, true) : null}
       </div>
 
-      {groups
-        .filter((group) => openGroups.includes(group))
-        .map((group) => (
-          <div key={group} className="service-options">
-            {groups.length > 1 ? <span className="service-options-title">{group}</span> : null}
-            {services
-              .filter((service) => service.group === group)
-              .map((service) => {
-                const isSelected = selectedIds.includes(service.id);
-                return (
-                  <button
-                    key={service.id}
-                    type="button"
-                    className={isSelected ? "service-option service-option-active" : "service-option"}
-                    aria-pressed={isSelected}
-                    disabled={disabled}
-                    onClick={() => toggleService(service)}
-                  >
-                    <span>
-                      {isSelected ? "✓ " : ""}
-                      {service.name}
-                    </span>
-                    {showPrices && service.price !== null ? <strong>{formatServicePrice(service.price)}</strong> : null}
-                  </button>
-                );
-              })}
-          </div>
-        ))}
+      {visibleGroups.map((group) => (
+        <div key={group} className="service-options">
+          {visibleGroups.length > 1 ? <span className="service-options-title">{group}</span> : null}
+          {services
+            .filter((service) => service.group === group)
+            .map((service) => {
+              const isSelected = selectedIds.includes(service.id);
+              return (
+                <button
+                  key={service.id}
+                  type="button"
+                  className={isSelected ? "service-option service-option-active" : "service-option"}
+                  aria-pressed={isSelected}
+                  disabled={disabled}
+                  onClick={() => toggleService(service)}
+                >
+                  <span>
+                    {isSelected ? "✓ " : ""}
+                    {service.name}
+                  </span>
+                  {showPrices && service.price !== null ? <strong>{formatServicePrice(service.price)}</strong> : null}
+                </button>
+              );
+            })}
+        </div>
+      ))}
 
       {selected.length > 0 ? (
         <div className="service-summary" aria-live="polite">
