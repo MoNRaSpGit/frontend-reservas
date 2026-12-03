@@ -868,7 +868,7 @@ button {
 /* Demo: boton para pasar de reservar a ver las reservas. */
 .demo-switch { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--gradient); color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }
 
-/* Demo: agendar a mano y resetear (03/12/2026) */
-.demo-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0; }
-.demo-reset-confirm { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.ghost-button.danger { color: #f87171; border-color: #f87171; }
+/* Demo: boton unico abajo para agregar reserva (03/12/2026) */
+.demo-with-bar { padding-bottom: 96px; }
+.demo-add-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent); }
+.demo-add-bar .primary-button { width: 100%; max-width: 640px; margin: 0 auto; display: block; padding: 14px; font-size: 16px; }

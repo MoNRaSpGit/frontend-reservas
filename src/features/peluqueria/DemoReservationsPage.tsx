@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { DemoPanel } from "./components/DemoPanel";
 import { SalonHeader } from "./components/SalonHeader";
+import { UserMenu } from "./components/UserMenu";
 import { AddTurnModal } from "./components/AddTurnModal";
 import { fetchDemoReservations, resetDemoReservations } from "./peluqueria.client";
 import type { PeluqueriaReservation, PeluqueriaSalon } from "./peluqueria.types";
@@ -22,7 +23,6 @@ export function DemoReservationsPage({ salon }: { salon: PeluqueriaSalon }) {
   const [tab, setTab] = useState<"reservas" | "panel">("reservas");
   // 03/12/2026: agendar a mano (como Olympia) y resetear para dejarla limpia.
   const [adding, setAdding] = useState(false);
-  const [confirmReset, setConfirmReset] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
   function reload() {
@@ -35,6 +35,7 @@ export function DemoReservationsPage({ salon }: { salon: PeluqueriaSalon }) {
   }
 
   async function doReset() {
+    if (!window.confirm("¿Borrar todas las reservas de la demo?")) return;
     try {
       await resetDemoReservations();
       setNotice("Listo, la demo quedó sin reservas.");
@@ -42,7 +43,6 @@ export function DemoReservationsPage({ salon }: { salon: PeluqueriaSalon }) {
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "No se pudo resetear.");
     }
-    setConfirmReset(false);
   }
 
   useEffect(() => {
@@ -74,13 +74,9 @@ export function DemoReservationsPage({ salon }: { salon: PeluqueriaSalon }) {
     <>
       <SalonHeader
         salon={salon}
-        menu={
-          <a className="demo-switch" href={`#/${salon.slug}`}>
-            ← Reservar
-          </a>
-        }
+        menu={<UserMenu username="Demo" onReset={() => void doReset()} onLogout={() => (window.location.hash = `#/${salon.slug}`)} />}
       />
-      <div className="peluqueria-page">
+      <div className="peluqueria-page demo-with-bar">
         <header className="peluqueria-header">
           <h1>
             {tab === "reservas" ? "Ver " : "Panel de "}
@@ -99,29 +95,7 @@ export function DemoReservationsPage({ salon }: { salon: PeluqueriaSalon }) {
 
         {tab === "panel" ? <DemoPanel /> : null}
 
-        {tab === "reservas" ? (
-          <div className="demo-actions">
-            <button type="button" className="primary-button" onClick={() => setAdding(true)}>
-              + Agregar turno
-            </button>
-            {confirmReset ? (
-              <span className="demo-reset-confirm">
-                ¿Borrar todas las reservas?
-                <button type="button" className="ghost-button danger" onClick={() => void doReset()}>
-                  Sí, borrar
-                </button>
-                <button type="button" className="ghost-button" onClick={() => setConfirmReset(false)}>
-                  No
-                </button>
-              </span>
-            ) : (
-              <button type="button" className="ghost-button" onClick={() => setConfirmReset(true)}>
-                Resetear reservas
-              </button>
-            )}
-          </div>
-        ) : null}
-        {tab === "reservas" && notice ? <p className="status-text">{notice}</p> : null}
+        {notice ? <p className="status-text">{notice}</p> : null}
 
         {tab === "reservas" && failed ? <p className="status-text status-error">No se pudieron cargar las reservas.</p> : null}
         {tab === "reservas" && !reservations && !failed ? <p className="status-text">Cargando…</p> : null}
@@ -144,6 +118,12 @@ export function DemoReservationsPage({ salon }: { salon: PeluqueriaSalon }) {
             </li>
           ))}
         </ul>
+      </div>
+      {/* 03/12/2026: un solo boton abajo, a lo ancho, en Reservas y en Panel. */}
+      <div className="demo-add-bar">
+        <button type="button" className="primary-button" onClick={() => setAdding(true)}>
+          + Agregar reserva
+        </button>
       </div>
       {adding ? (
         <AddTurnModal
