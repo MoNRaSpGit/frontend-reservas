@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { BookingModal } from "./components/BookingModal";
 import { PeluqueroPicker } from "./components/PeluqueroPicker";
-import { createReservation, fetchBusySlots, PeluqueriaSlotTakenError } from "./peluqueria.client";
+import { createReservation, fetchBusySlots, PeluqueriaSlotTakenError, recordVisit } from "./peluqueria.client";
 import { saveRememberedClient } from "./peluqueria.session";
 import { buildSlotsForWeekday, buildUpcomingSalonDays, isSlotInThePast, workerWord } from "./peluqueria.shared";
 import type { PeluqueriaBarber, PeluqueriaSalon } from "./peluqueria.types";
@@ -39,6 +39,11 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
 
   const firstDateKey = salonDays[0]?.dateKey;
   const lastDateKey = salonDays[salonDays.length - 1]?.dateKey;
+
+  // Cuenta la visita en Movimientos (una vez por local abierto).
+  useEffect(() => {
+    recordVisit(salon.slug);
+  }, [salon.slug]);
 
   useEffect(() => {
     if (!selectedBarber || !firstDateKey || !lastDateKey) return;

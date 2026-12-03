@@ -34,6 +34,11 @@ export async function fetchSalon(slug: string): Promise<PeluqueriaSalon> {
   return readJson<PeluqueriaSalon>(response);
 }
 
+// Visita al link de reservar, para Movimientos (03/12/2026). Si falla, nada.
+export function recordVisit(slug: string) {
+  void fetch(buildUrl(`/salons/${encodeURIComponent(slug)}/visit`), { method: "POST", keepalive: true }).catch(() => undefined);
+}
+
 export async function fetchBusySlots(slug: string, barberId: number, from: string, to: string): Promise<PeluqueriaBusySlot[]> {
   const response = await fetch(buildUrl(`/salons/${encodeURIComponent(slug)}/busy-slots?barberId=${barberId}&from=${from}&to=${to}`));
   if (!response.ok) throw new Error("No se pudieron cargar los horarios ocupados.");
