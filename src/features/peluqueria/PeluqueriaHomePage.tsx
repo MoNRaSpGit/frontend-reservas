@@ -66,7 +66,7 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
     setBookingSlot(time);
   }
 
-  async function handleConfirmBooking(clientName: string, clientPhone: string, serviceId?: string) {
+  async function handleConfirmBooking(clientName: string, clientPhone: string, serviceIds: string[] = []) {
     if (!selectedBarber || !selectedDay || !bookingSlot) return;
     setIsSubmitting(true);
     setBookingError(null);
@@ -78,12 +78,14 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
         time: bookingSlot,
         clientName,
         clientPhone,
-        serviceId
+        serviceIds: serviceIds.length ? serviceIds : undefined
       });
       // El celular se acuerda de ella/el para la proxima vez.
       saveRememberedClient({ name: clientName, phone: clientPhone });
-      const service = services.find((item) => item.id === serviceId);
-      const serviceText = service ? `${service.name} (${service.group.toLowerCase()})` : "";
+      const serviceText = services
+        .filter((item) => serviceIds.includes(item.id))
+        .map((item) => `${item.name} (${item.group.toLowerCase()})`)
+        .join(" y ");
       setConfirmedMessage(
         `🎉 ¡Listo, ${clientName}! Tu turno${serviceText ? ` de ${serviceText}` : ""} con ${selectedBarber.name} quedó para el ${selectedDay.dayNumber} de ${selectedDay.monthLabel} a las ${bookingSlot}. ¡Te esperamos!`
       );

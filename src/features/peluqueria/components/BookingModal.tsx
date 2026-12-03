@@ -11,7 +11,7 @@ type BookingModalProps = {
   isSubmitting: boolean;
   errorMessage: string | null;
   onCancel: () => void;
-  onConfirm: (clientName: string, clientPhone: string, serviceId?: string) => void;
+  onConfirm: (clientName: string, clientPhone: string, serviceIds: string[]) => void;
 };
 
 export function BookingModal({ dateLabel, time, barberName, services = [], isSubmitting, errorMessage, onCancel, onConfirm }: BookingModalProps) {
@@ -20,14 +20,16 @@ export function BookingModal({ dateLabel, time, barberName, services = [], isSub
   const [remembered, setRemembered] = useState(loadRememberedClient);
   const [clientName, setClientName] = useState("");
   const [clientPhone, setClientPhone] = useState("");
-  const [serviceId, setServiceId] = useState("");
+  const [serviceIds, setServiceIds] = useState<string[]>([]);
   const chooser =
-    services.length > 0 ? <ServiceChooser services={services} selectedId={serviceId} onChange={setServiceId} disabled={isSubmitting} /> : null;
+    services.length > 0 ? (
+      <ServiceChooser services={services} selectedIds={serviceIds} onChange={setServiceIds} time={time} disabled={isSubmitting} />
+    ) : null;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!clientName.trim() || !clientPhone.trim() || isSubmitting) return;
-    onConfirm(clientName.trim(), clientPhone.trim(), serviceId || undefined);
+    onConfirm(clientName.trim(), clientPhone.trim(), serviceIds);
   }
 
   function handleNotMe() {
@@ -58,7 +60,7 @@ export function BookingModal({ dateLabel, time, barberName, services = [], isSub
               <button type="button" className="ghost-button" onClick={onCancel} disabled={isSubmitting}>
                 Cancelar
               </button>
-              <button type="button" className="primary-button" disabled={isSubmitting} onClick={() => onConfirm(remembered.name, remembered.phone, serviceId || undefined)}>
+              <button type="button" className="primary-button" disabled={isSubmitting} onClick={() => onConfirm(remembered.name, remembered.phone, serviceIds)}>
                 {isSubmitting ? "Reservando…" : "Sí, soy yo"}
               </button>
             </div>

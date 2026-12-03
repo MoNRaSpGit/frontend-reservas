@@ -958,3 +958,41 @@ button {
   font-size: 16px;
   font-family: inherit;
 }
+
+.service-options-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.service-summary {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px dashed rgba(139, 92, 246, 0.6);
+  background: rgba(139, 92, 246, 0.08);
+  font-size: 14px;
+}
+
+.service-summary-title {
+  font-weight: 700;
+  color: var(--color-muted);
+}
+
+.service-summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.service-summary-total {
+  padding-top: 6px;
+  border-top: 1px solid var(--color-border);
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--color-lime);
+}
