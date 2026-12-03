@@ -71,6 +71,7 @@ function ReservationCard({
         </strong>
         <span className="res-meta">
           {[
+            reservation.service ?? "",
             reservation.clientPhone,
             showBarber ? `con ${reservation.peluquero}` : "",
             reservation.clientVisits > 1 ? `${reservation.clientVisits}ª visita` : ""

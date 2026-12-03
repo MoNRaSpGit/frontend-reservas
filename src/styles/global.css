@@ -873,3 +873,49 @@ button {
 .demo-add-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent); }
 .demo-add-bar .primary-button { width: 100%; max-width: 640px; margin: 0 auto; display: block; padding: 14px; font-size: 16px; }
 .demo-header-actions { display: flex; align-items: center; gap: 10px; }
+
+/* Servicios (03/12/2026, locales como manicura) */
+.service-group + .service-group {
+  margin-top: 22px;
+}
+
+.service-group-title {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.service-card .peluquero-card-nombre {
+  flex: 1;
+}
+
+.service-card-price {
+  font-weight: 800;
+  font-size: 17px;
+  color: var(--color-lime);
+}
+
+.service-chosen {
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.modal-service {
+  display: block;
+  margin-top: 4px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.modal-field select {
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-size: 16px;
+  font-family: inherit;
+}

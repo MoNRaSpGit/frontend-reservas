@@ -20,7 +20,8 @@ export const MONTH_LABELS = [
 ];
 
 // En una barberia se dice "barbero"; se decide por el nombre del local.
-export function workerWord(salonName: string): "barbero" | "peluquero" {
+export function workerWord(salonName: string): "barbero" | "peluquero" | "manicurista" {
+  if (/nail|manicur|uña/i.test(salonName)) return "manicurista";
   return /barber/i.test(salonName) ? "barbero" : "peluquero";
 }
 

@@ -5,13 +5,14 @@ type BookingModalProps = {
   dateLabel: string;
   time: string;
   barberName: string;
+  serviceText?: string;
   isSubmitting: boolean;
   errorMessage: string | null;
   onCancel: () => void;
   onConfirm: (clientName: string, clientPhone: string) => void;
 };
 
-export function BookingModal({ dateLabel, time, barberName, isSubmitting, errorMessage, onCancel, onConfirm }: BookingModalProps) {
+export function BookingModal({ dateLabel, time, barberName, serviceText, isSubmitting, errorMessage, onCancel, onConfirm }: BookingModalProps) {
   // Si este celular ya reservo antes, se le pregunta "¿sos vos?" en vez de
   // pedirle todo de nuevo. "No soy yo" borra lo recordado y muestra el formulario.
   const [remembered, setRemembered] = useState(loadRememberedClient);
@@ -35,6 +36,7 @@ export function BookingModal({ dateLabel, time, barberName, isSubmitting, errorM
         <h2 id="booking-modal-title">{remembered ? `¿Sos ${remembered.name}?` : "Reservá tu turno"}</h2>
         <p className="modal-slot-summary">
           {dateLabel} a las <strong>{time}</strong> con {barberName}
+          {serviceText ? <span className="modal-service">{serviceText}</span> : null}
         </p>
 
         {remembered ? (

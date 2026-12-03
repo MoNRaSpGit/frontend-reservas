@@ -8,12 +8,16 @@ export type PeluqueriaSchedule = {
 
 export type PeluqueriaBarber = { id: number; name: string };
 
+// Servicio que la clienta elige al reservar (03/12/2026). Sin servicios, no se pide.
+export type PeluqueriaServiceItem = { id: string; group: string; name: string; price: number | null };
+
 export type PeluqueriaSalon = {
   slug: string;
   name: string;
   logoUrl: string | null;
   barbers: PeluqueriaBarber[];
   schedule: PeluqueriaSchedule;
+  services?: PeluqueriaServiceItem[];
 };
 
 export type PeluqueriaReservation = {
@@ -25,6 +29,7 @@ export type PeluqueriaReservation = {
   clientName: string;
   clientPhone: string;
   clientVisits: number;
+  service?: string | null;
   createdAt: string;
 };
 

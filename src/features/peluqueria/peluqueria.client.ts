@@ -42,7 +42,7 @@ export async function fetchBusySlots(slug: string, barberId: number, from: strin
 
 export async function createReservation(
   slug: string,
-  input: { barberId: number; date: string; time: string; clientName: string; clientPhone: string }
+  input: { barberId: number; date: string; time: string; clientName: string; clientPhone: string; serviceId?: string }
 ): Promise<void> {
   const response = await fetch(buildUrl(`/salons/${encodeURIComponent(slug)}/reservations`), {
     method: "POST",
@@ -98,7 +98,7 @@ export async function fetchAdminReservations(token: string): Promise<PeluqueriaR
 // token null = la DEMO (03/12/2026): va por /demo/reservations, sin login.
 export async function createOwnerReservation(
   token: string | null,
-  input: { barberId: number; date: string; time: string; clientName: string; clientPhone?: string }
+  input: { barberId: number; date: string; time: string; clientName: string; clientPhone?: string; serviceId?: string }
 ): Promise<{ id: number }> {
   const response = await fetch(buildUrl(token ? "/admin/reservations" : "/demo/reservations"), {
     method: "POST",

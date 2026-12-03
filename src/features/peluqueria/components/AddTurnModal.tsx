@@ -25,6 +25,8 @@ export function AddTurnModal({ salon, token, reservations, onClose, onSaved, onR
   const [time, setTime] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const services = salon.services ?? [];
+  const [serviceId, setServiceId] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -46,7 +48,8 @@ export function AddTurnModal({ salon, token, reservations, onClose, onSaved, onR
         date: dateKey,
         time,
         clientName: name.trim(),
-        clientPhone: phone.trim() || undefined
+        clientPhone: phone.trim() || undefined,
+        serviceId: serviceId || undefined
       });
       onSaved(saved.id, `${name.trim()}, ${day.weekdayLabel.toLowerCase()} ${day.dayNumber} a las ${time}`);
     } catch (error) {
@@ -125,6 +128,19 @@ export function AddTurnModal({ salon, token, reservations, onClose, onSaved, onR
           <span>Nombre</span>
           <input type="text" value={name} maxLength={120} placeholder="Ej: Pablo" onChange={(event) => setName(event.target.value)} disabled={isSaving} />
         </label>
+        {services.length > 0 ? (
+          <label className="modal-field">
+            <span>Servicio (opcional)</span>
+            <select value={serviceId} onChange={(event) => setServiceId(event.target.value)} disabled={isSaving}>
+              <option value="">Sin elegir</option>
+              {services.map((service) => (
+                <option key={service.id} value={service.id}>
+                  {service.group}: {service.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
         <label className="modal-field">
           <span>Celular (opcional)</span>
           <input type="tel" value={phone} maxLength={40} placeholder="099123456" onChange={(event) => setPhone(event.target.value)} disabled={isSaving} />

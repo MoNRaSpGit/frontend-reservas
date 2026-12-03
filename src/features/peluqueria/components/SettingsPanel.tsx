@@ -24,7 +24,7 @@ const SLOT_OPTIONS = [15, 20, 30, 45, 60, 90, 120];
 // Configuracion del dueño: peluqueros (alta, nombre, activar/desactivar; no
 // se borran para no perder el historial) y horario semanal con turnos de
 // duracion elegible y hasta 2 tramos por dia (ej. 9-13 y 15-19).
-export function SettingsPanel({ token, worker, onUnauthorized }: { token: string; worker: "barbero" | "peluquero"; onUnauthorized: () => void }) {
+export function SettingsPanel({ token, worker, onUnauthorized }: { token: string; worker: "barbero" | "peluquero" | "manicurista"; onUnauthorized: () => void }) {
   const Worker = worker.charAt(0).toUpperCase() + worker.slice(1);
   const [settings, setSettings] = useState<PeluqueriaAdminSettings | null>(null);
   const [schedule, setSchedule] = useState<PeluqueriaSchedule | null>(null);
