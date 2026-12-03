@@ -1,5 +1,6 @@
-// Estilos de la pagina de reservas (03/12/2026, pedido para Lalita Nails):
-// la clienta del local elige en SU celular. Solo cambian colores y fondo.
+// Estilos de colores (03/12/2026): los elige el DUEÑO en su panel (menu de
+// arriba a la derecha > Apariencia), se guardan en el local y sus clientes los
+// ven igual en el link. Solo cambian colores y fondo.
 export type SalonTheme = "estandar" | "rosa" | "nude" | "lavanda" | "verdeagua";
 
 export const SALON_THEMES: { id: SalonTheme; label: string; bg: string; dots: [string, string] }[] = [
@@ -10,25 +11,11 @@ export const SALON_THEMES: { id: SalonTheme; label: string; bg: string; dots: [s
   { id: "verdeagua", label: "Verde agua", bg: "#eefaf7", dots: ["#1f9e8f", "#f39ab5"] }
 ];
 
-// Locales que tienen el menu de estilos. Los demas (ej. Olympia) quedan como siempre.
-const THEMED_SALONS = new Set(["lalita"]);
-const STORAGE_KEY = "frontend-reservas.theme";
-
-export function salonHasThemes(slug: string) {
-  return THEMED_SALONS.has(slug);
-}
-
-export function loadSalonTheme(): SalonTheme {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  return SALON_THEMES.some((theme) => theme.id === saved) ? (saved as SalonTheme) : "estandar";
+export function toSalonTheme(value: string | null | undefined): SalonTheme {
+  return SALON_THEMES.some((theme) => theme.id === value) ? (value as SalonTheme) : "estandar";
 }
 
 export function applySalonTheme(theme: SalonTheme | null) {
   if (!theme || theme === "estandar") document.documentElement.removeAttribute("data-theme");
   else document.documentElement.setAttribute("data-theme", theme);
-}
-
-export function saveSalonTheme(theme: SalonTheme) {
-  localStorage.setItem(STORAGE_KEY, theme);
-  applySalonTheme(theme);
 }

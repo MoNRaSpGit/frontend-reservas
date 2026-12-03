@@ -154,6 +154,10 @@ export function addBarber(token: string, name: string) {
   return adminRequest(token, "/admin/barbers", "POST", { name: name.trim() }, "No se pudo agregar el peluquero.");
 }
 
+export function saveTheme(token: string, theme: string) {
+  return adminRequest(token, "/admin/theme", "PUT", { theme }, "No se pudo guardar el estilo.");
+}
+
 export function updateBarber(token: string, id: number, changes: { name?: string; active?: boolean }) {
   return adminRequest(token, `/admin/barbers/${id}`, "PATCH", changes, "No se pudo guardar el cambio.");
 }

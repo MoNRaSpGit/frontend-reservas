@@ -6,10 +6,12 @@ import { SalonHeader } from "./components/SalonHeader";
 import { SettingsPanel } from "./components/SettingsPanel";
 import { ReservationsView } from "./components/ReservationsView";
 import { ShareLinkCard } from "./components/ShareLinkCard";
+import { ThemeModal } from "./components/ThemeModal";
 import { UserMenu } from "./components/UserMenu";
-import { fetchAdminReservations, PeluqueriaUnauthorizedError } from "./peluqueria.client";
+import { fetchAdminReservations, PeluqueriaUnauthorizedError, saveTheme } from "./peluqueria.client";
 import { readLastSeen, saveLastSeen, type OwnerSession } from "./peluqueria.session";
 import { workerWord } from "./peluqueria.shared";
+import { toSalonTheme, type SalonTheme } from "./peluqueria.theme";
 import type { PeluqueriaReservation, PeluqueriaSalon } from "./peluqueria.types";
 
 // Panel del dueño de UNA peluqueria (el servidor solo le devuelve las reservas
@@ -35,7 +37,26 @@ function keepNextPerBarber(items: PeluqueriaReservation[]): PeluqueriaReservatio
   return [...next.values()];
 }
 
-export function PeluqueriaAdminPage({ salon, session, onLogout }: { salon: PeluqueriaSalon; session: OwnerSession; onLogout: () => void }) {
+export function PeluqueriaAdminPage({ salon, session, onLogout, onThemeChange }: { salon: PeluqueriaSalon; session: OwnerSession; onLogout: () => void; onThemeChange: (theme: SalonTheme) => void }) {
+  const [showThemes, setShowThemes] = useState(false);
+  const [themeSaving, setThemeSaving] = useState(false);
+  const [themeError, setThemeError] = useState<string | null>(null);
+
+  async function pickTheme(next: SalonTheme) {
+    const previous = toSalonTheme(salon.theme);
+    onThemeChange(next); // se ve al instante
+    setThemeSaving(true);
+    setThemeError(null);
+    try {
+      await saveTheme(session.token, next);
+    } catch (error) {
+      onThemeChange(previous);
+      if (error instanceof PeluqueriaUnauthorizedError) onLogout();
+      else setThemeError(error instanceof Error ? error.message : "No se pudo guardar el estilo.");
+    } finally {
+      setThemeSaving(false);
+    }
+  }
   const [reservations, setReservations] = useState<PeluqueriaReservation[] | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [tab, setTab] = useState<"reservas" | "panel" | "link" | "config">("reservas");
@@ -88,7 +109,10 @@ export function PeluqueriaAdminPage({ salon, session, onLogout }: { salon: Peluq
 
   return (
     <>
-      <SalonHeader salon={salon} menu={<UserMenu username={session.user.username} onConfig={() => setTab("config")} onLogout={onLogout} />} />
+      <SalonHeader salon={salon} menu={<UserMenu username={session.user.username} onConfig={() => setTab("config")} onAppearance={() => { setThemeError(null); setShowThemes(true); }} onLogout={onLogout} />} />
+      {showThemes ? (
+        <ThemeModal theme={toSalonTheme(salon.theme)} saving={themeSaving} errorMessage={themeError} onPick={(next) => void pickTheme(next)} onClose={() => setShowThemes(false)} />
+      ) : null}
       <div className="peluqueria-page">
         <header className={tab === "reservas" ? "peluqueria-header admin-header welcome-hero" : "peluqueria-header admin-header"}>
           {tab === "reservas" ? (

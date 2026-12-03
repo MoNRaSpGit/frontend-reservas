@@ -3,9 +3,8 @@ import { DemoReservationsPage } from "./DemoReservationsPage";
 import { PeluqueriaAdminPage } from "./PeluqueriaAdminPage";
 import { PeluqueriaHomePage } from "./PeluqueriaHomePage";
 import { PeluqueriaLoginPage } from "./PeluqueriaLoginPage";
-import { ClientMenu } from "./components/ClientMenu";
 import { SalonHeader } from "./components/SalonHeader";
-import { applySalonTheme, loadSalonTheme, salonHasThemes, saveSalonTheme, type SalonTheme } from "./peluqueria.theme";
+import { applySalonTheme, toSalonTheme, type SalonTheme } from "./peluqueria.theme";
 import { fetchSalon, logoutOwner, PeluqueriaSalonNotFoundError } from "./peluqueria.client";
 import { clearOwnerSession, loadOwnerSession, saveOwnerSession, type OwnerSession } from "./peluqueria.session";
 import type { PeluqueriaSalon } from "./peluqueria.types";
@@ -37,16 +36,17 @@ export function PeluqueriaApp() {
   const [route, setRoute] = useState(readRoute());
   const [salonState, setSalonState] = useState<SalonState>({ status: "loading" });
   const [session, setSession] = useState<OwnerSession | null>(loadOwnerSession);
-  const [theme, setTheme] = useState<SalonTheme>(loadSalonTheme);
-  // Estilos solo en la pagina de reservas de los locales habilitados (no en el panel).
-  const themed = Boolean(route.slug && !route.admin && salonHasThemes(route.slug));
+  // Estilo de colores del local (lo elige el dueño): se ve en su link y en su
+  // panel. En el login generico, el de siempre.
+  const readySalon = salonState.status === "ready" ? salonState.salon : null;
+  const onLoginScreen = route.admin && !(session && readySalon && session.user.salonSlug === readySalon.slug);
+  const activeTheme = route.slug && readySalon && !onLoginScreen ? toSalonTheme(readySalon.theme) : null;
   useEffect(() => {
-    applySalonTheme(themed ? theme : null);
-  }, [themed, theme]);
+    applySalonTheme(activeTheme);
+  }, [activeTheme]);
 
   function handleThemeChange(next: SalonTheme) {
-    saveSalonTheme(next);
-    setTheme(next);
+    setSalonState((current) => (current.status === "ready" ? { status: "ready", salon: { ...current.salon, theme: next } } : current));
   }
 
   useEffect(() => {
@@ -143,7 +143,7 @@ export function PeluqueriaApp() {
   if (route.admin) {
     const isOwnerOfThisSalon = session && session.user.salonSlug === salon.slug;
     return isOwnerOfThisSalon ? (
-      <PeluqueriaAdminPage salon={salon} session={session} onLogout={handleLogout} />
+      <PeluqueriaAdminPage salon={salon} session={session} onLogout={handleLogout} onThemeChange={handleThemeChange} />
     ) : (
       // El ingreso es SIEMPRE generico (01/12/2026): el logo y el nombre del
       // local aparecen recien con la sesion iniciada (y en su link de clientes).
@@ -163,8 +163,6 @@ export function PeluqueriaApp() {
             <a className="demo-switch" href={`#/${DEMO_SLUG}/ver`}>
               Ir a administrador
             </a>
-          ) : themed ? (
-            <ClientMenu theme={theme} onThemeChange={handleThemeChange} />
           ) : undefined
         }
       />

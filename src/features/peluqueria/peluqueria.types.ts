@@ -18,6 +18,8 @@ export type PeluqueriaSalon = {
   barbers: PeluqueriaBarber[];
   schedule: PeluqueriaSchedule;
   services?: PeluqueriaServiceItem[];
+  // Estilo de colores que eligio el dueño (03/12/2026).
+  theme?: string;
 };
 
 export type PeluqueriaReservation = {
@@ -49,4 +51,5 @@ export type PeluqueriaOwner = {
 export type PeluqueriaAdminSettings = {
   schedule: PeluqueriaSchedule;
   barbers: Array<{ id: number; name: string; active: boolean }>;
+  theme?: string;
 };
