@@ -18,7 +18,9 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
   const services = salon.services ?? [];
   // PRUEBA (03/12/2026): Versión 1 (completa) / Versión 2 (simple) para que
   // la clienta elija. Cuando elija, se saca el selector y queda una sola.
-  const [serviceVersion, setServiceVersion] = useState<1 | 2>(() => (localStorage.getItem("frontend-reservas.serviceVersion") === "2" ? 2 : 1));
+  // 03/12/2026: botones OCULTOS y Versión 2 por defecto. Para volver a mostrarlos: SHOW_VERSION_SWITCH = true.
+  const SHOW_VERSION_SWITCH = false;
+  const [serviceVersion, setServiceVersion] = useState<1 | 2>(() => (SHOW_VERSION_SWITCH && localStorage.getItem("frontend-reservas.serviceVersion") === "1" ? 1 : 2));
   function changeServiceVersion(version: 1 | 2) {
     setServiceVersion(version);
     localStorage.setItem("frontend-reservas.serviceVersion", String(version));
@@ -117,7 +119,7 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
         </button>
       ) : null}
 
-      {services.length > 0 ? (
+      {SHOW_VERSION_SWITCH && services.length > 0 ? (
         <div className="version-switch" role="group" aria-label="Versión">
           {([1, 2] as const).map((version) => (
             <button
