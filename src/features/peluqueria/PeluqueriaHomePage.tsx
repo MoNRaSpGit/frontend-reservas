@@ -16,13 +16,10 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
   const selectedBarber = pickedBarber ?? (salon.barbers.length === 1 ? salon.barbers[0] : null);
   // Locales con servicios (ej. manicura): se elige, opcional, en la ventana de reserva.
   const services = salon.services ?? [];
-  // PRUEBA (03/12/2026): Versión 1 (completa) / Versión 2 (simple) para que
-  // la clienta elija. Cuando elija, se saca el selector y queda una sola.
-  const [serviceVersion, setServiceVersion] = useState<1 | 2>(() => (localStorage.getItem("frontend-reservas.serviceVersion") === "2" ? 2 : 1));
-  function changeServiceVersion(version: 1 | 2) {
-    setServiceVersion(version);
-    localStorage.setItem("frontend-reservas.serviceVersion", String(version));
-  }
+  // 03/12/2026: queda la Versión 2 (simple: Manos / Pies / Manos y pies) y se
+  // saco el selector. La Versión 1 (completa, con precios) sigue en el codigo
+  // (ServiceChooser) por si se vuelve a usar: cambiar este 2 por 1.
+  const serviceVersion: 1 | 2 = 2;
 
   const salonDays = useMemo(() => buildUpcomingSalonDays(salon.schedule), [salon.schedule]);
   const [selectedDateKey, setSelectedDateKey] = useState(salonDays[0]?.dateKey ?? "");
@@ -117,21 +114,6 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
         </button>
       ) : null}
 
-      {services.length > 0 ? (
-        <div className="version-switch" role="group" aria-label="Versión">
-          {([1, 2] as const).map((version) => (
-            <button
-              key={version}
-              type="button"
-              className={serviceVersion === version ? "version-switch-active" : ""}
-              aria-pressed={serviceVersion === version}
-              onClick={() => changeServiceVersion(version)}
-            >
-              Versión {version}
-            </button>
-          ))}
-        </div>
-      ) : null}
 
       <header className="peluqueria-header">
         <h1>
