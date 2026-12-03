@@ -14,7 +14,7 @@ import { dayName, shortDate } from "./panelDates";
 type Parsed = { kind: string; items: string[]; named: string[]; amount: number };
 
 // "Manos: Soft gel + Pies: Pedicuría · $1150" | "Manos + Pies" | null
-function parseService(service: string | null, groups: string[]): Parsed {
+function parseService(service: string | null | undefined, groups: string[]): Parsed {
   if (!service) return { kind: "Sin elegir", items: [], named: [], amount: 0 };
   const [body, price] = service.split(" · $");
   const parts = body.split(" + ").map((part) => part.trim()).filter(Boolean);
