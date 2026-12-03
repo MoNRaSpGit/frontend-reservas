@@ -69,7 +69,7 @@ export function BookingModal({ dateLabel, time, barberName, services = [], servi
                 Cancelar
               </button>
               <button type="button" className="primary-button" disabled={isSubmitting} onClick={() => onConfirm(remembered.name, remembered.phone, sentIds, sentGroups)}>
-                {isSubmitting ? "Reservando…" : "Sí, soy yo"}
+                {isSubmitting ? "Reservando…" : "Reservar"}
               </button>
             </div>
             <button type="button" className="not-me-link" onClick={handleNotMe} disabled={isSubmitting}>

@@ -25,8 +25,8 @@ export function ServiceChooser({ services, selectedIds, onChange, time, disabled
     const chosenGroups = [...new Set(selected.map((service) => service.group))];
     return chosenGroups.length > 1 ? ALL : (chosenGroups[0] ?? null);
   });
-  const [showPrices, setShowPrices] = useState(false);
-  const hasPrices = services.some((service) => service.price !== null);
+  // Precios siempre a la vista (pedido 03/12/2026, sin "Ver precios").
+  const showPrices = true;
   const total = selected.reduce((sum, service) => sum + (service.price ?? 0), 0);
   const visibleGroups = tab === ALL ? groups : tab ? [tab] : [];
 
@@ -66,11 +66,6 @@ export function ServiceChooser({ services, selectedIds, onChange, time, disabled
         <span>
           ¿Qué te hacés? <em>(opcional)</em>
         </span>
-        {hasPrices ? (
-          <button type="button" className="service-prices-link" onClick={() => setShowPrices((current) => !current)}>
-            {showPrices ? "Ocultar precios" : "Ver precios"}
-          </button>
-        ) : null}
       </div>
 
       <div className="service-tabs">
