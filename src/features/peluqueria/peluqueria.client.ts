@@ -111,8 +111,9 @@ export async function createOwnerReservation(
   return readJson<{ id: number }>(response);
 }
 
-export async function cancelOwnerReservation(token: string, id: number): Promise<void> {
-  const response = await fetch(buildUrl(`/admin/reservations/${id}`), { method: "DELETE", headers: authHeaders(token) });
+// token null = la DEMO (03/12/2026), sin login.
+export async function cancelOwnerReservation(token: string | null, id: number): Promise<void> {
+  const response = await fetch(buildUrl(`/${token ? "admin" : "demo"}/reservations/${id}`), { method: "DELETE", headers: token ? authHeaders(token) : {} });
   if (response.status === 401) throw new PeluqueriaUnauthorizedError("Sesión vencida");
   // 404 = ya estaba cancelado (desde otro celular): da lo mismo.
   if (!response.ok && response.status !== 404) throw new Error(await readMessage(response, "No se pudo cancelar. Probá de nuevo."));

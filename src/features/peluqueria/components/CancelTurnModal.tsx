@@ -4,7 +4,7 @@ import type { PeluqueriaReservation } from "../peluqueria.types";
 import { dayName, shortDate } from "./panelDates";
 
 type CancelTurnModalProps = {
-  token: string;
+  token: string | null;
   reservation: PeluqueriaReservation;
   onClose: () => void;
   onCancelled: () => void;

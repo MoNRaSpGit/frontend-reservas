@@ -3,6 +3,7 @@ import { DemoPanel } from "./components/DemoPanel";
 import { SalonHeader } from "./components/SalonHeader";
 import { UserMenu } from "./components/UserMenu";
 import { AddTurnModal } from "./components/AddTurnModal";
+import { CancelTurnModal } from "./components/CancelTurnModal";
 import { fetchDemoReservations, resetDemoReservations } from "./peluqueria.client";
 import type { PeluqueriaReservation, PeluqueriaSalon } from "./peluqueria.types";
 
@@ -23,6 +24,7 @@ export function DemoReservationsPage({ salon }: { salon: PeluqueriaSalon }) {
   const [tab, setTab] = useState<"reservas" | "panel">("reservas");
   // 03/12/2026: agendar a mano (como Olympia) y resetear para dejarla limpia.
   const [adding, setAdding] = useState(false);
+  const [cancelling, setCancelling] = useState<PeluqueriaReservation | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   function reload() {
@@ -104,6 +106,9 @@ export function DemoReservationsPage({ salon }: { salon: PeluqueriaSalon }) {
         <ul className="res-list">
           {(tab === "reservas" ? (reservations ?? []) : []).map((reservation, index) => (
             <li key={reservation.id} className={index === 0 ? "res-card res-card-fresh" : "res-card"}>
+              <button type="button" className="res-cancel" aria-label={`Cancelar el turno de ${reservation.clientName}`} onClick={() => setCancelling(reservation)}>
+                ✕
+              </button>
               <div className="res-time">{reservation.time}</div>
               <div className="res-info">
                 <strong className="res-name">
@@ -125,6 +130,19 @@ export function DemoReservationsPage({ salon }: { salon: PeluqueriaSalon }) {
           + Agregar reserva
         </button>
       </div>
+      {cancelling ? (
+        <CancelTurnModal
+          token={null}
+          reservation={cancelling}
+          onClose={() => setCancelling(null)}
+          onCancelled={() => {
+            setCancelling(null);
+            setNotice("Turno cancelado.");
+            reload();
+          }}
+          onUnauthorized={() => setCancelling(null)}
+        />
+      ) : null}
       {adding ? (
         <AddTurnModal
           salon={salon}
