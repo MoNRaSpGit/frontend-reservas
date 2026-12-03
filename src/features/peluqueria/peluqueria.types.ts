@@ -4,6 +4,8 @@
 export type PeluqueriaSchedule = {
   slotMinutes: number;
   days: Record<string, Array<[string, string]>>;
+  // Turnos que la dueña abre o cierra cada dia (03/12/2026, Lalita).
+  optionalTimes?: string[];
 };
 
 export type PeluqueriaBarber = { id: number; name: string };

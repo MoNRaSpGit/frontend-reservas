@@ -34,6 +34,24 @@ export async function fetchSalon(slug: string): Promise<PeluqueriaSalon> {
   return readJson<PeluqueriaSalon>(response);
 }
 
+// Turnos activables (03/12/2026): los que la dueña cerro entre dos fechas.
+export async function fetchClosedSlots(token: string, from: string, to: string): Promise<PeluqueriaBusySlot[]> {
+  const response = await fetch(buildUrl(`/admin/closed-slots?from=${from}&to=${to}`), { headers: authHeaders(token) });
+  if (response.status === 401) throw new PeluqueriaUnauthorizedError("Sesión vencida");
+  if (!response.ok) throw new Error("No se pudieron cargar los turnos.");
+  return readJson<PeluqueriaBusySlot[]>(response);
+}
+
+export async function setClosedSlot(token: string, date: string, time: string, closed: boolean): Promise<void> {
+  const response = await fetch(buildUrl("/admin/closed-slots"), {
+    method: "PUT",
+    headers: { ...authHeaders(token), "Content-Type": "application/json" },
+    body: JSON.stringify({ date, time, closed })
+  });
+  if (response.status === 401) throw new PeluqueriaUnauthorizedError("Sesión vencida");
+  if (!response.ok) throw new Error(await readMessage(response, "No se pudo guardar."));
+}
+
 // Visita al link de reservar, para Movimientos (03/12/2026). Si falla, nada.
 export function recordVisit(slug: string) {
   void fetch(buildUrl(`/salons/${encodeURIComponent(slug)}/visit`), { method: "POST", keepalive: true }).catch(() => undefined);

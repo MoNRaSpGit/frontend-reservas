@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { OptionalSlotsCard } from "./components/OptionalSlotsCard";
 import { AddTurnModal } from "./components/AddTurnModal";
 import { CancelTurnModal } from "./components/CancelTurnModal";
 import { RealPanel } from "./components/RealPanel";
@@ -224,6 +225,10 @@ export function PeluqueriaAdminPage({ salon, session, onLogout, onThemeChange }:
 
         {tab === "reservas" && errorMessage ? <p className="status-text status-error">{errorMessage}</p> : null}
         {tab === "reservas" && !reservations && !errorMessage ? <p className="status-text">Cargando...</p> : null}
+
+        {tab === "reservas" && reservations ? (
+          <OptionalSlotsCard salon={salon} token={session.token} reservations={reservations} onUnauthorized={onLogout} />
+        ) : null}
 
         {tab === "reservas" && reservations ? (
           <ReservationsView
