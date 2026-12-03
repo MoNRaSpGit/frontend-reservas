@@ -3,7 +3,9 @@ import { DemoReservationsPage } from "./DemoReservationsPage";
 import { PeluqueriaAdminPage } from "./PeluqueriaAdminPage";
 import { PeluqueriaHomePage } from "./PeluqueriaHomePage";
 import { PeluqueriaLoginPage } from "./PeluqueriaLoginPage";
+import { ClientMenu } from "./components/ClientMenu";
 import { SalonHeader } from "./components/SalonHeader";
+import { applySalonTheme, loadSalonTheme, salonHasThemes, saveSalonTheme, type SalonTheme } from "./peluqueria.theme";
 import { fetchSalon, logoutOwner, PeluqueriaSalonNotFoundError } from "./peluqueria.client";
 import { clearOwnerSession, loadOwnerSession, saveOwnerSession, type OwnerSession } from "./peluqueria.session";
 import type { PeluqueriaSalon } from "./peluqueria.types";
@@ -35,6 +37,17 @@ export function PeluqueriaApp() {
   const [route, setRoute] = useState(readRoute());
   const [salonState, setSalonState] = useState<SalonState>({ status: "loading" });
   const [session, setSession] = useState<OwnerSession | null>(loadOwnerSession);
+  const [theme, setTheme] = useState<SalonTheme>(loadSalonTheme);
+  // Estilos solo en la pagina de reservas de los locales habilitados (no en el panel).
+  const themed = Boolean(route.slug && !route.admin && salonHasThemes(route.slug));
+  useEffect(() => {
+    applySalonTheme(themed ? theme : null);
+  }, [themed, theme]);
+
+  function handleThemeChange(next: SalonTheme) {
+    saveSalonTheme(next);
+    setTheme(next);
+  }
 
   useEffect(() => {
     function handleHashChange() {
@@ -150,6 +163,8 @@ export function PeluqueriaApp() {
             <a className="demo-switch" href={`#/${DEMO_SLUG}/ver`}>
               Ir a administrador
             </a>
+          ) : themed ? (
+            <ClientMenu theme={theme} onThemeChange={handleThemeChange} />
           ) : undefined
         }
       />

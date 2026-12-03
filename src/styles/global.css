@@ -4,15 +4,25 @@
   --color-bg: #0c0b16;
   --color-surface: #171629;
   --color-surface-2: #201f38;
-  --color-border: rgba(255, 255, 255, 0.1);
+  --color-border: rgba(var(--ink-rgb), 0.1);
   --color-text: #f5f3ff;
   --color-muted: #9b98b8;
   --color-accent: #8b5cf6;
   --color-pink: #ff3d9a;
   --color-lime: #b6ff3b;
   --color-danger: #ff6b8a;
-  --color-busy: rgba(255, 255, 255, 0.04);
+  --color-busy: rgba(var(--ink-rgb), 0.04);
   --gradient: linear-gradient(135deg, #8b5cf6 0%, #ff3d9a 100%);
+  /* Estilos (03/12/2026): los colores con transparencia salen de estas
+     variables, asi cada estilo (data-theme) los cambia de una. */
+  --accent-rgb: 139, 92, 246;
+  --pink-rgb: 255, 61, 154;
+  --ink-rgb: 255, 255, 255;
+  --surface-rgb: 23, 22, 41;
+  --header-rgb: 36, 30, 66;
+  --lime-rgb: 182, 255, 59;
+  --color-soft-text: #d9ccff;
+  --color-ok-text: #eaffc2;
   font-family: "Outfit", "Poppins", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 
@@ -25,8 +35,8 @@ body {
   margin: 0;
   min-height: 100vh;
   background:
-    radial-gradient(520px 320px at 85% -5%, rgba(139, 92, 246, 0.35), transparent 70%),
-    radial-gradient(460px 300px at -10% 20%, rgba(255, 61, 154, 0.22), transparent 70%),
+    radial-gradient(520px 320px at 85% -5%, rgba(var(--accent-rgb), 0.35), transparent 70%),
+    radial-gradient(460px 300px at -10% 20%, rgba(var(--pink-rgb), 0.22), transparent 70%),
     var(--color-bg);
   background-attachment: fixed;
   color: var(--color-text);
@@ -74,17 +84,17 @@ button {
   margin-bottom: 14px;
   padding: 6px 12px;
   border-radius: 999px;
-  background: rgba(139, 92, 246, 0.16);
-  border: 1px solid rgba(139, 92, 246, 0.4);
-  color: #d9ccff;
+  background: rgba(var(--accent-rgb), 0.16);
+  border: 1px solid rgba(var(--accent-rgb), 0.4);
+  color: var(--color-soft-text);
   font-size: 13px;
   font-weight: 600;
 }
 
 .confirmed-banner {
-  background: linear-gradient(135deg, rgba(182, 255, 59, 0.16), rgba(139, 92, 246, 0.16));
-  border: 1px solid rgba(182, 255, 59, 0.45);
-  color: #eaffc2;
+  background: linear-gradient(135deg, rgba(var(--lime-rgb), 0.16), rgba(var(--accent-rgb), 0.16));
+  border: 1px solid rgba(var(--lime-rgb), 0.45);
+  color: var(--color-ok-text);
   border-radius: 18px;
   padding: 14px 16px;
   margin-bottom: 20px;
@@ -126,8 +136,8 @@ button {
 .peluquero-card:hover,
 .peluquero-card:active {
   transform: translateY(-1px);
-  border-color: rgba(139, 92, 246, 0.6);
-  box-shadow: 0 6px 18px rgba(139, 92, 246, 0.18);
+  border-color: rgba(var(--accent-rgb), 0.6);
+  box-shadow: 0 6px 18px rgba(var(--accent-rgb), 0.18);
 }
 
 .peluquero-card-avatar {
@@ -203,7 +213,7 @@ button {
   border-color: transparent;
   color: #fff;
   transform: scale(1.06);
-  box-shadow: 0 8px 22px rgba(255, 61, 154, 0.4);
+  box-shadow: 0 8px 22px rgba(var(--pink-rgb), 0.4);
 }
 
 .day-chip-weekday,
@@ -250,7 +260,7 @@ button {
   position: relative;
   padding: 16px 6px;
   border-radius: 18px;
-  border: 1px solid rgba(139, 92, 246, 0.45);
+  border: 1px solid rgba(var(--accent-rgb), 0.45);
   background: var(--color-surface);
   color: var(--color-text);
   font-size: 17px;
@@ -264,7 +274,7 @@ button {
   background: var(--gradient);
   border-color: transparent;
   transform: scale(1.05);
-  box-shadow: 0 8px 20px rgba(139, 92, 246, 0.4);
+  box-shadow: 0 8px 20px rgba(var(--accent-rgb), 0.4);
 }
 
 .slot-button-disabled {
@@ -310,7 +320,7 @@ button {
   border: 1px solid var(--color-border);
   border-radius: 28px 28px 0 0;
   padding: 26px 22px 30px;
-  box-shadow: 0 -10px 50px rgba(139, 92, 246, 0.3);
+  box-shadow: 0 -10px 50px rgba(var(--accent-rgb), 0.3);
   animation: slide-up 0.25s ease;
 }
 
@@ -372,7 +382,7 @@ button {
 
 .modal-field input:focus {
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.3);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.3);
 }
 
 .modal-field input::placeholder {
@@ -412,7 +422,7 @@ button {
 .primary-button {
   background: var(--gradient);
   color: #fff;
-  box-shadow: 0 8px 24px rgba(255, 61, 154, 0.35);
+  box-shadow: 0 8px 24px rgba(var(--pink-rgb), 0.35);
 }
 
 .primary-button:disabled {
@@ -458,7 +468,7 @@ button {
   gap: 12px;
   padding: 14px 18px;
   border-bottom: 1px solid var(--color-border);
-  background: rgba(23, 22, 41, 0.6);
+  background: rgba(var(--surface-rgb), 0.6);
   backdrop-filter: blur(8px);
 }
 
@@ -476,7 +486,7 @@ button {
   justify-content: center;
   font-size: 22px;
   background: var(--color-surface-2);
-  border: 1px dashed rgba(139, 92, 246, 0.6);
+  border: 1px dashed rgba(var(--accent-rgb), 0.6);
 }
 
 .salon-name {
@@ -538,7 +548,7 @@ button {
   padding: 16px;
   border-radius: 20px;
   border: 1px solid rgba(255, 61, 90, 0.5);
-  background: linear-gradient(135deg, rgba(255, 61, 90, 0.12), rgba(139, 92, 246, 0.12));
+  background: linear-gradient(135deg, rgba(255, 61, 90, 0.12), rgba(var(--accent-rgb), 0.12));
 }
 
 .fresh-card-head {
@@ -672,8 +682,8 @@ button {
   margin-left: 8px;
   padding: 2px 7px;
   border-radius: 999px;
-  background: rgba(139, 92, 246, 0.25);
-  color: #d9ccff;
+  background: rgba(var(--accent-rgb), 0.25);
+  color: var(--color-soft-text);
   font-size: 10px;
   font-weight: 700;
 }
@@ -739,7 +749,7 @@ button {
 .salon-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .salon-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .user-menu { position: relative; flex: 0 0 auto; }
-.user-menu-button { width: 42px; height: 42px; border-radius: 50%; border: 2px solid rgba(139, 92, 246, 0.7); background: var(--gradient); color: #fff; font-size: 17px; font-weight: 800; cursor: pointer; }
+.user-menu-button { width: 42px; height: 42px; border-radius: 50%; border: 2px solid rgba(var(--accent-rgb), 0.7); background: var(--gradient); color: #fff; font-size: 17px; font-weight: 800; cursor: pointer; }
 .user-menu-panel { position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; min-width: 210px; display: grid; gap: 4px; padding: 8px; border-radius: 14px; border: 1px solid var(--color-border); background: var(--color-surface); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5); }
 .user-menu-name { padding: 8px 10px 6px; font-size: 12px; font-weight: 700; color: var(--color-muted); text-transform: uppercase; letter-spacing: 0.05em; }
 .user-menu-panel button { text-align: left; padding: 11px 10px; border: none; border-radius: 10px; background: transparent; color: var(--color-text); font-size: 15px; font-weight: 600; cursor: pointer; }
@@ -754,18 +764,18 @@ button {
 .update-overlay-card img { width: auto; height: min(52vh, 420px); max-width: 100%; border-radius: 12px; }
 .update-overlay-card strong { font-size: 20px; }
 .update-overlay-card span { font-variant-numeric: tabular-nums; opacity: 0.85; }
-.update-progress { width: 100%; height: 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.2); overflow: hidden; }
+.update-progress { width: 100%; height: 14px; border-radius: 999px; background: rgba(var(--ink-rgb), 0.2); overflow: hidden; }
 .update-progress-fill { height: 100%; border-radius: 999px; background: var(--color-accent); transition: width 0.08s linear; }
 
 /* Reservas en tarjetas (25/11/2026) */
-.fresh-banner { margin: 6px 0 4px; padding: 11px 14px; border-radius: 14px; background: rgba(255, 61, 154, 0.14); border: 1px solid rgba(255, 61, 154, 0.4); font-size: 14px; }
+.fresh-banner { margin: 6px 0 4px; padding: 11px 14px; border-radius: 14px; background: rgba(var(--pink-rgb), 0.14); border: 1px solid rgba(var(--pink-rgb), 0.4); font-size: 14px; }
 .res-view { display: grid; gap: 22px; margin-top: 14px; }
 .res-day-title { display: flex; align-items: baseline; gap: 8px; margin: 0 0 10px; font-size: 19px; font-weight: 800; }
 .res-day-title small { font-size: 13px; font-weight: 600; color: var(--color-muted); }
 .res-day-title em { margin-left: auto; font-style: normal; font-size: 12px; font-weight: 700; color: var(--color-muted); }
 .res-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .res-card { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: center; padding: 14px; border-radius: 18px; border: 1px solid var(--color-border); background: var(--color-surface); }
-.res-card-fresh { border-color: rgba(255, 61, 154, 0.55); box-shadow: 0 0 0 1px rgba(255, 61, 154, 0.2) inset; }
+.res-card-fresh { border-color: rgba(var(--pink-rgb), 0.55); box-shadow: 0 0 0 1px rgba(var(--pink-rgb), 0.2) inset; }
 .res-time { min-width: 66px; padding: 10px 8px; border-radius: 14px; background: var(--gradient); text-align: center; font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
 .res-info { display: grid; gap: 3px; min-width: 0; }
 .res-name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 16px; }
@@ -787,17 +797,17 @@ button {
 .day-picker::after { content: ""; flex: 0 0 18px; }
 .day-picker { scroll-padding-inline: 18px; }
 @media (hover: none) {
-  .slot-button:hover:not(:disabled) { background: var(--color-surface); border-color: rgba(139, 92, 246, 0.45); transform: none; box-shadow: none; }
+  .slot-button:hover:not(:disabled) { background: var(--color-surface); border-color: rgba(var(--accent-rgb), 0.45); transform: none; box-shadow: none; }
   .slot-button:active:not(:disabled) { background: var(--gradient); border-color: transparent; }
 }
 
 /* Cabecera con mas presencia + bienvenida (25/11/2026) */
 /* position + z-index: sin esto el menu del usuario quedaba tapado por la
    tarjeta de bienvenida (01/12/2026). Por debajo de los modales (50). */
-.salon-header { position: relative; z-index: 30; padding: 14px 18px; background: linear-gradient(180deg, rgba(36, 30, 66, 0.85), rgba(23, 22, 41, 0.55)); }
+.salon-header { position: relative; z-index: 30; padding: 14px 18px; background: linear-gradient(180deg, rgba(var(--header-rgb), 0.85), rgba(var(--surface-rgb), 0.55)); }
 .salon-logo { width: 52px; height: 52px; border-radius: 16px; }
 .salon-name { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
-.welcome-hero { position: relative; margin: 4px 0 18px; padding: 20px 18px; border-radius: 22px; border: 1px solid rgba(139, 92, 246, 0.35); background: radial-gradient(420px 200px at 100% 0%, rgba(255, 61, 154, 0.22), transparent 70%), radial-gradient(380px 220px at 0% 100%, rgba(139, 92, 246, 0.3), transparent 70%), var(--color-surface); overflow: hidden; }
+.welcome-hero { position: relative; margin: 4px 0 18px; padding: 20px 18px; border-radius: 22px; border: 1px solid rgba(var(--accent-rgb), 0.35); background: radial-gradient(420px 200px at 100% 0%, rgba(var(--pink-rgb), 0.22), transparent 70%), radial-gradient(380px 220px at 0% 100%, rgba(var(--accent-rgb), 0.3), transparent 70%), var(--color-surface); overflow: hidden; }
 .welcome-text { display: grid; gap: 6px; min-width: 0; }
 .welcome-hello { font-size: 14px; font-weight: 700; color: var(--color-muted); }
 .welcome-hero h1 { margin: 0; font-size: 26px; line-height: 1.15; }
@@ -809,7 +819,7 @@ button {
 .demo-panel-note { margin: 0; font-size: 13px; font-weight: 700; color: var(--color-muted); text-align: center; }
 .demo-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .demo-tile { display: grid; gap: 2px; padding: 14px; border-radius: 18px; background: var(--color-surface); border: 1px solid var(--color-border); }
-.demo-tile-main { border-color: rgba(139, 92, 246, 0.7); }
+.demo-tile-main { border-color: rgba(var(--accent-rgb), 0.7); }
 .demo-tile span, .demo-tile small { font-size: 13px; color: var(--color-muted); font-weight: 600; }
 .demo-tile strong { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; }
 .demo-card { padding: 16px 14px; border-radius: 20px; background: var(--color-surface); border: 1px solid var(--color-border); }
@@ -817,7 +827,7 @@ button {
 .demo-reading { margin: 0 0 6px; font-size: 14px; color: var(--color-muted); }
 .demo-reading strong { color: var(--color-text); }
 .demo-card svg { display: block; width: 100%; height: auto; overflow: visible; }
-.demo-grid { stroke: rgba(255, 255, 255, 0.09); stroke-width: 1; }
+.demo-grid { stroke: rgba(var(--ink-rgb), 0.09); stroke-width: 1; }
 /* Panel semanal: flechas, total, un color por barbero y dia elegido. */
 .week-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .week-nav div { display: grid; justify-items: center; gap: 1px; }
@@ -829,7 +839,7 @@ button {
 .demo-tile .week-barber { display: flex; align-items: center; gap: 7px; color: var(--color-text); font-size: 14px; }
 .week-barber i { width: 12px; height: 12px; border-radius: 4px; flex: 0 0 auto; }
 .week-reading { line-height: 1.5; margin-bottom: 10px; }
-.week-selected { fill: rgba(255, 255, 255, 0.07); }
+.week-selected { fill: rgba(var(--ink-rgb), 0.07); }
 .demo-axis { fill: var(--color-muted); font-size: 11px; font-weight: 600; }
 .demo-value { fill: var(--color-text); font-size: 13px; font-weight: 800; }
 .demo-card svg rect { cursor: pointer; }
@@ -842,7 +852,7 @@ button {
 
 /* Panel real: precio del corte editable. */
 .price-row { display: flex; justify-content: center; align-items: center; gap: 8px; margin-bottom: 6px; color: var(--color-text); font-size: 14.5px; }
-.price-row input { width: 100px; min-height: 40px; padding: 0 10px; border-radius: 12px; border: 1px solid rgba(139, 92, 246, 0.6); background: var(--color-surface-2); color: var(--color-text); font: inherit; font-weight: 800; text-align: center; }
+.price-row input { width: 100px; min-height: 40px; padding: 0 10px; border-radius: 12px; border: 1px solid rgba(var(--accent-rgb), 0.6); background: var(--color-surface-2); color: var(--color-text); font: inherit; font-weight: 800; text-align: center; }
 .demo-moves em.is-pending { color: var(--color-muted); font-size: 13px; }
 /* Tres pestañas del dueño: que entren en el celular. */
 .admin-tabs .admin-tab { flex: 1 1 auto; white-space: nowrap; padding-left: 10px; padding-right: 10px; }
@@ -946,7 +956,7 @@ button {
 .service-chip-active,
 .service-option-active {
   border-color: var(--color-accent);
-  background: rgba(139, 92, 246, 0.2);
+  background: rgba(var(--accent-rgb), 0.2);
 }
 
 .modal-field select {
@@ -973,8 +983,8 @@ button {
   margin-top: 12px;
   padding: 12px 14px;
   border-radius: 14px;
-  border: 1px dashed rgba(139, 92, 246, 0.6);
-  background: rgba(139, 92, 246, 0.08);
+  border: 1px dashed rgba(var(--accent-rgb), 0.6);
+  background: rgba(var(--accent-rgb), 0.08);
   font-size: 14px;
 }
 
@@ -1017,7 +1027,7 @@ button {
 
 .service-simple-option-active {
   border-color: var(--color-accent);
-  background: rgba(139, 92, 246, 0.2);
+  background: rgba(var(--accent-rgb), 0.2);
 }
 
 /* Selector de prueba "Versión 1 / Versión 2" para mostrarle a la clienta. */
@@ -1047,3 +1057,97 @@ button {
   color: #fff;
   font-weight: 600;
 }
+
+/* ===== Estilos de la pagina de reservas (03/12/2026). Todos claros y
+   pensados para manicura; "Estandar" = sin data-theme (el oscuro de siempre). ===== */
+:root[data-theme="rosa"] {
+  color-scheme: light;
+  --color-bg: #fff1f6;
+  --color-surface: #ffffff;
+  --color-surface-2: #ffe3ee;
+  --color-text: #4a1631;
+  --color-muted: #a06a84;
+  --color-accent: #e0457f;
+  --color-pink: #ff8ab4;
+  --color-lime: #c2185b;
+  --color-danger: #d32f4f;
+  --gradient: linear-gradient(135deg, #e0457f 0%, #ff9ec4 100%);
+  --accent-rgb: 224, 69, 127;
+  --pink-rgb: 255, 138, 180;
+  --ink-rgb: 74, 22, 49;
+  --surface-rgb: 255, 255, 255;
+  --header-rgb: 255, 214, 230;
+  --lime-rgb: 224, 69, 127;
+  --color-soft-text: #a3245b;
+  --color-ok-text: #7a1d47;
+}
+:root[data-theme="nude"] {
+  color-scheme: light;
+  --color-bg: #f8f0e9;
+  --color-surface: #fffaf6;
+  --color-surface-2: #f2e4d9;
+  --color-text: #4b3428;
+  --color-muted: #9a7d6d;
+  --color-accent: #b9785f;
+  --color-pink: #e2a48e;
+  --color-lime: #9c5f47;
+  --color-danger: #c0392b;
+  --gradient: linear-gradient(135deg, #b9785f 0%, #e2b09c 100%);
+  --accent-rgb: 185, 120, 95;
+  --pink-rgb: 226, 164, 142;
+  --ink-rgb: 75, 52, 40;
+  --surface-rgb: 255, 250, 246;
+  --header-rgb: 240, 222, 208;
+  --lime-rgb: 185, 120, 95;
+  --color-soft-text: #8a4f3a;
+  --color-ok-text: #6b3d2b;
+}
+:root[data-theme="lavanda"] {
+  color-scheme: light;
+  --color-bg: #f5f1ff;
+  --color-surface: #ffffff;
+  --color-surface-2: #ece5ff;
+  --color-text: #362a5e;
+  --color-muted: #8b80ad;
+  --color-accent: #8c6be0;
+  --color-pink: #e08fd0;
+  --color-lime: #6b46c8;
+  --color-danger: #d0365a;
+  --gradient: linear-gradient(135deg, #8c6be0 0%, #e39ad6 100%);
+  --accent-rgb: 140, 107, 224;
+  --pink-rgb: 224, 143, 208;
+  --ink-rgb: 54, 42, 94;
+  --surface-rgb: 255, 255, 255;
+  --header-rgb: 230, 221, 255;
+  --lime-rgb: 140, 107, 224;
+  --color-soft-text: #5b3eb0;
+  --color-ok-text: #4a2f99;
+}
+:root[data-theme="verdeagua"] {
+  color-scheme: light;
+  --color-bg: #eefaf7;
+  --color-surface: #ffffff;
+  --color-surface-2: #dcf3ee;
+  --color-text: #154440;
+  --color-muted: #6a918b;
+  --color-accent: #1f9e8f;
+  --color-pink: #f39ab5;
+  --color-lime: #13867a;
+  --color-danger: #d0365a;
+  --gradient: linear-gradient(135deg, #1f9e8f 0%, #6fd0c0 100%);
+  --accent-rgb: 35, 165, 149;
+  --pink-rgb: 243, 154, 181;
+  --ink-rgb: 21, 68, 64;
+  --surface-rgb: 255, 255, 255;
+  --header-rgb: 214, 242, 236;
+  --lime-rgb: 35, 165, 149;
+  --color-soft-text: #0f6f64;
+  --color-ok-text: #0d5a51;
+}
+
+/* Menu de la clienta (arriba a la derecha) y ventana de estilos. */
+.theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 16px; }
+.theme-card { display: grid; gap: 8px; padding: 10px; border-radius: 16px; border: 2px solid var(--color-border); background: var(--color-surface-2); color: var(--color-text); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; text-align: left; }
+.theme-card-active { border-color: var(--color-accent); }
+.theme-swatch { height: 46px; border-radius: 12px; display: flex; align-items: flex-end; gap: 6px; padding: 8px; border: 1px solid rgba(0, 0, 0, 0.08); }
+.theme-swatch i { width: 18px; height: 18px; border-radius: 50%; display: block; }
