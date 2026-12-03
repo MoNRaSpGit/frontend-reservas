@@ -76,7 +76,15 @@ export function DemoReservationsPage({ salon }: { salon: PeluqueriaSalon }) {
     <>
       <SalonHeader
         salon={salon}
-        menu={<UserMenu username="Demo" onReset={() => void doReset()} onLogout={() => (window.location.hash = `#/${salon.slug}`)} />}
+        menu={
+          <div className="demo-header-actions">
+            {/* 03/12/2026: volver a la vista del cliente del cliente (reservar). */}
+            <a className="demo-switch" href={`#/${salon.slug}`}>
+              ← Ver como cliente
+            </a>
+            <UserMenu username="Demo" onReset={() => void doReset()} onLogout={() => (window.location.hash = `#/${salon.slug}`)} />
+          </div>
+        }
       />
       <div className="peluqueria-page demo-with-bar">
         <header className="peluqueria-header">
