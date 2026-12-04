@@ -3,6 +3,7 @@ import { BookingModal } from "./components/BookingModal";
 import { PeluqueroPicker } from "./components/PeluqueroPicker";
 import { createReservation, fetchBusySlots, PeluqueriaSlotTakenError, recordCalendarView, recordPricesView, recordVisit } from "./peluqueria.client";
 import { CalendarPicker } from "./components/CalendarPicker";
+import { addMyTurn, MyTurns } from "./components/MyTurns";
 import { ClientTabs, hasPrices, PricesList, type ClientTab } from "./components/PricesTab";
 import { saveRememberedClient } from "./peluqueria.session";
 import { addDaysKey, buildSlotsForWeekday, buildUpcomingSalonDays, formatDateKey, isSlotInThePast, salonDayFromKey, STRIP_DAYS, workerWord } from "./peluqueria.shared";
@@ -108,7 +109,7 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
     setBookingError(null);
 
     try {
-      await createReservation(salon.slug, {
+      const created = await createReservation(salon.slug, {
         barberId: selectedBarber.id,
         date: selectedDay.dateKey,
         time: bookingSlot,
@@ -123,6 +124,10 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
         .filter((item) => serviceIds.includes(item.id))
         .map((item) => `${item.name} (${item.group.toLowerCase()})`)
         .join(" y ") || serviceGroups.map((group) => group.toLowerCase()).join(" y ");
+      // "Mis turnos": con la llave puede cancelarlo desde este celular.
+      if (created.cancelToken) {
+        addMyTurn(salon.slug, { id: created.id, token: created.cancelToken, date: selectedDay.dateKey, time: bookingSlot, worker: selectedBarber.name, service: serviceText || undefined });
+      }
       setConfirmedMessage(
         `🎉 ¡Listo, ${clientName}! Tu turno${serviceText ? ` de ${serviceText}` : ""} con ${selectedBarber.name} quedó para el ${selectedDay.dayNumber} de ${selectedDay.monthLabel} a las ${bookingSlot}. ¡Te esperamos!`
       );
@@ -153,8 +158,11 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
     );
   }
 
+  // Al cancelar: mensaje + se refrescan los ocupados (dependen de confirmedMessage).
+  const myTurns = <MyTurns slug={salon.slug} version={confirmedMessage ? confirmedMessage.length : 0} onCancelled={(message) => setConfirmedMessage(`✔ ${message}`)} />;
+
   if (!selectedBarber) {
-    return <PeluqueroPicker barbers={salon.barbers} onSelect={setSelectedBarber} />;
+    return <PeluqueroPicker barbers={salon.barbers} onSelect={setSelectedBarber} top={<>{confirmedMessage ? <p className="confirmed-banner">{confirmedMessage}</p> : null}{myTurns}</>} />;
   }
 
   return (
@@ -191,6 +199,8 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
       </header>
 
       {confirmedMessage ? <p className="confirmed-banner">{confirmedMessage}</p> : null}
+
+      {myTurns}
 
       {salonDays.length === 0 ? <p className="status-text">Este local todavía no cargó sus horarios.</p> : null}
 

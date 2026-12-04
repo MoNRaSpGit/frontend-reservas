@@ -1,15 +1,19 @@
+import type { ReactNode } from "react";
 import type { PeluqueriaBarber } from "../peluqueria.types";
 
 type PeluqueroPickerProps = {
   barbers: PeluqueriaBarber[];
   onSelect: (barber: PeluqueriaBarber) => void;
+  // "Mis turnos" de la clienta, arriba de todo (04/12/2026).
+  top?: ReactNode;
 };
 
 // Paso 1 del flujo: elegir peluquero. Cada uno tiene su propia agenda
 // independiente (ver peluqueria.client.ts#fetchBusySlots).
-export function PeluqueroPicker({ barbers, onSelect }: PeluqueroPickerProps) {
+export function PeluqueroPicker({ barbers, onSelect, top }: PeluqueroPickerProps) {
   return (
     <div className="peluqueria-page">
+      {top}
       <header className="peluqueria-header">
         <h1>
           ¿Con quién querés <span className="grad">tu turno</span>?

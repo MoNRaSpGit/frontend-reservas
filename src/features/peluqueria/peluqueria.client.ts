@@ -2,6 +2,8 @@ import { API_BASE_URL } from "../../shared/config/api";
 import type { PeluqueriaAdminSettings, PeluqueriaBusySlot, PeluqueriaOwner, PeluqueriaReservation, PeluqueriaSalon, PeluqueriaSchedule } from "./peluqueria.types";
 
 export class PeluqueriaSlotTakenError extends Error {}
+// El turno ya no existe (lo cancelo el local) -- 04/12/2026.
+export class PeluqueriaTurnGoneError extends Error {}
 export class PeluqueriaSalonNotFoundError extends Error {}
 export class PeluqueriaUnauthorizedError extends Error {}
 
@@ -69,7 +71,7 @@ export async function fetchBusySlots(slug: string, barberId: number, from: strin
 export async function createReservation(
   slug: string,
   input: { barberId: number; date: string; time: string; clientName: string; clientPhone: string; serviceIds?: string[]; serviceGroups?: string[] }
-): Promise<void> {
+): Promise<{ id: number; cancelToken?: string }> {
   const response = await fetch(buildUrl(`/salons/${encodeURIComponent(slug)}/reservations`), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -82,6 +84,18 @@ export async function createReservation(
   if (!response.ok) {
     throw new Error(await readMessage(response, "No se pudo guardar la reserva. Probá de nuevo."));
   }
+  return readJson<{ id: number; cancelToken?: string }>(response);
+}
+
+// La clienta cancela SU turno con la llave que le dio el servidor al reservar (04/12/2026).
+export async function cancelClientReservation(slug: string, id: number, token: string): Promise<void> {
+  const response = await fetch(buildUrl(`/salons/${encodeURIComponent(slug)}/reservations/${id}/cancel`), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token })
+  });
+  if (response.status === 404) throw new PeluqueriaTurnGoneError("Ese turno ya no existe.");
+  if (!response.ok) throw new Error(await readMessage(response, "No se pudo cancelar. Probá de nuevo."));
 }
 
 // Solo la demo: reservas sin iniciar sesion, para mostrar como llegan.
@@ -113,11 +127,15 @@ export async function logoutOwner(token: string): Promise<void> {
   await fetch(buildUrl("/auth/logout"), { method: "POST", headers: authHeaders(token) }).catch(() => undefined);
 }
 
-export async function fetchAdminReservations(token: string): Promise<PeluqueriaReservation[]> {
-  const response = await fetch(buildUrl("/admin/reservations"), { headers: authHeaders(token) });
+// Cancelaciones de clientas (04/12/2026): vienen en el mismo refresco.
+export type ClientCancellation = { id: number; detail: string; at: string };
+
+export async function fetchAdminReservations(token: string): Promise<{ reservations: PeluqueriaReservation[]; cancellations: ClientCancellation[] }> {
+  const response = await fetch(buildUrl("/admin/reservations?withCancels=1"), { headers: authHeaders(token) });
   if (response.status === 401) throw new PeluqueriaUnauthorizedError("Sesión vencida");
   if (!response.ok) throw new Error("No se pudieron cargar las reservas.");
-  return readJson<PeluqueriaReservation[]>(response);
+  const data = await readJson<PeluqueriaReservation[] | { reservations: PeluqueriaReservation[]; cancellations: ClientCancellation[] }>(response);
+  return Array.isArray(data) ? { reservations: data, cancellations: [] } : data;
 }
 
 // El dueño carga un turno (cliente que pidio por WhatsApp o cayo al local).

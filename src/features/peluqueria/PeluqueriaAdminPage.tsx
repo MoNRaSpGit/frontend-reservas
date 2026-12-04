@@ -10,8 +10,8 @@ import { ReservationsView } from "./components/ReservationsView";
 import { ShareLinkCard } from "./components/ShareLinkCard";
 import { ThemeModal } from "./components/ThemeModal";
 import { UserMenu } from "./components/UserMenu";
-import { fetchAdminReservations, PeluqueriaUnauthorizedError, saveTheme } from "./peluqueria.client";
-import { readLastSeen, saveLastSeen, type OwnerSession } from "./peluqueria.session";
+import { fetchAdminReservations, PeluqueriaUnauthorizedError, saveTheme, type ClientCancellation } from "./peluqueria.client";
+import { readLastSeen, readLastSeenCancel, saveLastSeen, saveLastSeenCancel, type OwnerSession } from "./peluqueria.session";
 import { workerWord } from "./peluqueria.shared";
 import { toSalonTheme, type SalonTheme } from "./peluqueria.theme";
 import type { PeluqueriaReservation, PeluqueriaSalon } from "./peluqueria.types";
@@ -65,6 +65,9 @@ export function PeluqueriaAdminPage({ salon, session, onLogout, onThemeChange }:
   // "Nuevo" se calcula contra lo ultimo visto ANTES de esta visita: durante la
   // visita sigue resaltado y la proxima vez que entre ya no aparece.
   const [lastSeenId] = useState(() => readLastSeen(salon.slug));
+  // Cancelaciones de clientas (04/12/2026): mismo criterio que las reservas nuevas.
+  const [lastSeenCancelId] = useState(() => readLastSeenCancel(salon.slug));
+  const [cancellations, setCancellations] = useState<ClientCancellation[]>([]);
   const [isAdding, setIsAdding] = useState(false);
   const [ownIds, setOwnIds] = useState<number[]>([]);
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
@@ -72,11 +75,14 @@ export function PeluqueriaAdminPage({ salon, session, onLogout, onThemeChange }:
 
   const load = useCallback(() => {
     fetchAdminReservations(session.token)
-      .then((items) => {
+      .then(({ reservations: items, cancellations: cancels }) => {
         setReservations(items);
+        setCancellations(cancels);
         setErrorMessage(null);
         const maxId = items.reduce((max, item) => Math.max(max, item.id), 0);
         if (maxId > readLastSeen(salon.slug)) saveLastSeen(salon.slug, maxId);
+        const maxCancel = cancels.reduce((max, item) => Math.max(max, item.id), 0);
+        if (maxCancel > readLastSeenCancel(salon.slug)) saveLastSeenCancel(salon.slug, maxCancel);
       })
       .catch((error) => {
         if (error instanceof PeluqueriaUnauthorizedError) onLogout();
@@ -102,6 +108,8 @@ export function PeluqueriaAdminPage({ salon, session, onLogout, onThemeChange }:
   // Los que carga el dueño no cuentan como "reserva nueva".
   const fresh = (visibleReservations ?? []).filter((reservation) => reservation.id > lastSeenId && !ownIds.includes(reservation.id));
   const freshIds = new Set(fresh.map((reservation) => reservation.id));
+  const freshCancels = cancellations.filter((item) => item.id > lastSeenCancelId);
+  const bellCount = fresh.length + freshCancels.length;
 
   const ownerName = session.user.username.charAt(0).toUpperCase() + session.user.username.slice(1);
   const nowDate = new Date();
@@ -132,11 +140,11 @@ export function PeluqueriaAdminPage({ salon, session, onLogout, onThemeChange }:
             </div>
           )}
           <div className="admin-header-actions">
-            <div className="bell" aria-label={`${fresh.length} reservas nuevas`}>
+            <div className="bell" aria-label={`${bellCount} avisos nuevos`}>
               <span className="bell-icon" aria-hidden="true">
                 🔔
               </span>
-              {fresh.length > 0 ? <span className="bell-badge">{fresh.length > 99 ? "99+" : fresh.length}</span> : null}
+              {bellCount > 0 ? <span className="bell-badge">{bellCount > 99 ? "99+" : bellCount}</span> : null}
             </div>
           </div>
         </header>
@@ -215,11 +223,21 @@ export function PeluqueriaAdminPage({ salon, session, onLogout, onThemeChange }:
           />
         ) : null}
 
+        {tab === "reservas" && freshCancels.length > 0 ? (
+          <div className="cancel-banner">
+            {freshCancels.map((item) => (
+              <p key={item.id}>
+                ❌ <strong>Canceló su turno:</strong> {item.detail}
+              </p>
+            ))}
+          </div>
+        ) : null}
+
         {tab === "reservas" && fresh.length > 0 ? (
           <p className="fresh-banner">
             🔔 <strong>{fresh.length === 1 ? "1 reserva nueva" : `${fresh.length} reservas nuevas`}</strong> desde tu última visita
           </p>
-        ) : tab === "reservas" && reservations ? (
+        ) : tab === "reservas" && reservations && freshCancels.length === 0 ? (
           <p className="status-text fresh-empty">✔ Estás al día, no hay reservas nuevas.</p>
         ) : null}
 

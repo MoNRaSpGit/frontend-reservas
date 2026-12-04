@@ -107,6 +107,23 @@ export function clearRememberedClient() {
 }
 
 // --- Reservas nuevas ya vistas por el dueño (por peluqueria) ---
+// Ultima cancelacion de clienta que vio el dueño (04/12/2026).
+export function readLastSeenCancel(salonSlug: string): number {
+  try {
+    return Number(window.localStorage.getItem(`peluqueria.lastSeenCancel.${salonSlug}`) ?? 0) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function saveLastSeenCancel(salonSlug: string, id: number) {
+  try {
+    window.localStorage.setItem(`peluqueria.lastSeenCancel.${salonSlug}`, String(id));
+  } catch {
+    // nada
+  }
+}
+
 export function readLastSeen(salonSlug: string): number {
   try {
     return Number(window.localStorage.getItem(`peluqueria.lastSeen.${salonSlug}`) ?? 0) || 0;
