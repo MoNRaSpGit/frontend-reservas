@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { PeluqueriaReservation } from "../peluqueria.types";
 
 const WEEKDAYS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
@@ -121,6 +122,11 @@ export function ReservationsView({
   const past = reservations.filter((reservation) => reservation.date < todayKey);
   const upcomingGroups = groupByDay(upcoming).map(([key, items]) => [key, items.sort((a, b) => a.time.localeCompare(b.time))] as const);
   const pastGroups = groupByDay(past).reverse();
+  // Dias plegables (04/12/2026, con 60 dias de agenda la lista era eterna):
+  // abierto solo el dia mas cercano con turnos y los que tienen una reserva
+  // NUEVA; el resto se abre/cierra tocando. Lo que toca el dueño manda.
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
+  const firstKey = upcomingGroups[0]?.[0];
 
   if (reservations.length === 0) {
     return (
@@ -139,18 +145,28 @@ export function ReservationsView({
       {upcomingGroups.length === 0 ? <p className="status-text">No hay turnos próximos.</p> : null}
       {upcomingGroups.map(([key, items]) => {
         const title = dayTitle(key, todayKey, tomorrowKey);
+        const hasFresh = items.some((reservation) => freshIds.has(reservation.id));
+        const open = toggled[key] ?? (key === firstKey || hasFresh);
         return (
-          <section key={key} className="res-day">
+          <section key={key} className={open ? "res-day res-day-open" : "res-day res-day-closed"}>
             <h2 className="res-day-title">
-              <span>{title.main}</span>
-              {title.sub ? <small>{title.sub}</small> : null}
-              <em>{items.length === 1 ? "1 turno" : `${items.length} turnos`}</em>
+              <button type="button" className="res-day-toggle" aria-expanded={open} onClick={() => setToggled((current) => ({ ...current, [key]: !open }))}>
+                <span>{title.main}</span>
+                {title.sub ? <small>{title.sub}</small> : null}
+                {hasFresh ? <i className="res-day-dot" aria-label="Tiene reservas nuevas" /> : null}
+                <em className="res-day-count">{items.length}</em>
+                <b className="res-day-arrow" aria-hidden="true">
+                  {open ? "▾" : "▸"}
+                </b>
+              </button>
             </h2>
-            <ul className="res-list">
-              {items.map((reservation) => (
-                <ReservationCard key={reservation.id} reservation={reservation} salonName={salonName} isFresh={freshIds.has(reservation.id)} showBarber={showBarber} onCancel={onCancel} />
-              ))}
-            </ul>
+            {open ? (
+              <ul className="res-list">
+                {items.map((reservation) => (
+                  <ReservationCard key={reservation.id} reservation={reservation} salonName={salonName} isFresh={freshIds.has(reservation.id)} showBarber={showBarber} onCancel={onCancel} />
+                ))}
+              </ul>
+            ) : null}
           </section>
         );
       })}

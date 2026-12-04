@@ -1321,3 +1321,14 @@ html[data-theme]:not([data-theme="dorado"]) .app-footer img { filter: brightness
 .my-turns-hint { margin: 10px 0 0; font-size: 12px; color: var(--color-muted); }
 .cancel-banner { margin: 0 0 12px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--color-danger); background: rgba(229, 57, 70, 0.08); }
 .cancel-banner p { margin: 4px 0; font-size: 14px; }
+
+/* Dias plegables en Reservas del dueño (04/12/2026). */
+.res-view:has(.res-day-closed) { gap: 10px; }
+.res-day-open { margin-bottom: 12px; }
+.res-day-toggle { display: flex; align-items: center; gap: 8px; width: 100%; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font-family: inherit; font-size: 18px; font-weight: 800; text-align: left; cursor: pointer; }
+.res-day-open .res-day-toggle { border-color: rgba(var(--accent-rgb), 0.5); }
+.res-day-toggle small { font-size: 13px; font-weight: 600; color: var(--color-muted); }
+.res-day-count { margin-left: auto; min-width: 26px; padding: 2px 8px; border-radius: 999px; background: rgba(var(--accent-rgb), 0.16); color: var(--color-text); font-style: normal; font-size: 13px; font-weight: 800; text-align: center; }
+.res-day-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--color-danger); margin-left: auto; }
+.res-day-dot + .res-day-count { margin-left: 0; }
+.res-day-arrow { font-size: 14px; color: var(--color-muted); width: 14px; text-align: center; }
