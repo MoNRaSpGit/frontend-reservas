@@ -102,12 +102,16 @@ function ReservationCard({
 export function ReservationsView({
   reservations,
   freshIds,
+  unseenIds,
+  onSeen,
   salonName,
   onGoToLink,
   onCancel
 }: {
   reservations: PeluqueriaReservation[];
   freshIds: Set<number>;
+  unseenIds: Set<number>;
+  onSeen: (ids: number[]) => void;
   salonName: string;
   onGoToLink: () => void;
   onCancel: (reservation: PeluqueriaReservation) => void;
@@ -144,15 +148,19 @@ export function ReservationsView({
       {upcomingGroups.length === 0 ? <p className="status-text">No hay turnos próximos.</p> : null}
       {upcomingGroups.map(([key, items]) => {
         const title = dayTitle(key, todayKey, tomorrowKey);
-        const hasFresh = items.some((reservation) => freshIds.has(reservation.id));
+        const hasFresh = items.some((reservation) => unseenIds.has(reservation.id));
         const open = toggled[key] ?? false; // todos plegados de entrada (pedido 04/12/2026)
         return (
           <section key={key} className={open ? "res-day res-day-open" : "res-day res-day-closed"}>
             <h2 className="res-day-title">
-              <button type="button" className="res-day-toggle" aria-expanded={open} onClick={() => setToggled((current) => ({ ...current, [key]: !open }))}>
+              <button type="button" className="res-day-toggle" aria-expanded={open} onClick={() => {
+                  setToggled((current) => ({ ...current, [key]: !open }));
+                  // Abrir el dia = vio sus reservas nuevas: se va el aviso.
+                  if (!open && hasFresh) onSeen(items.map((reservation) => reservation.id));
+                }}>
                 <span>{title.main}</span>
                 {title.sub ? <small>{title.sub}</small> : null}
-                {hasFresh ? <i className="res-day-dot" aria-label="Tiene reservas nuevas" /> : null}
+                {hasFresh ? <i className="res-day-dot" aria-label="Tiene reservas sin ver" /> : null}
                 <em className="res-day-count">{items.length}</em>
                 <b className="res-day-arrow" aria-hidden="true">
                   {open ? "▾" : "▸"}

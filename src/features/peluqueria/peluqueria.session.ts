@@ -107,6 +107,25 @@ export function clearRememberedClient() {
 }
 
 // --- Reservas nuevas ya vistas por el dueño (por peluqueria) ---
+// Reservas que el dueño ya vio ABRIENDO su dia (04/12/2026): hasta que no
+// abre el dia, la reserva sigue como aviso (puntito + campanita).
+export function readSeenIds(salonSlug: string): number[] {
+  try {
+    const list = JSON.parse(window.localStorage.getItem(`peluqueria.seenIds.${salonSlug}`) ?? "[]");
+    return Array.isArray(list) ? list.map(Number).filter(Boolean) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveSeenIds(salonSlug: string, ids: number[]) {
+  try {
+    window.localStorage.setItem(`peluqueria.seenIds.${salonSlug}`, JSON.stringify(ids.slice(-500)));
+  } catch {
+    // nada
+  }
+}
+
 // Ultima cancelacion de clienta que vio el dueño (04/12/2026).
 export function readLastSeenCancel(salonSlug: string): number {
   try {

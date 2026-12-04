@@ -11,7 +11,7 @@ import { ShareLinkCard } from "./components/ShareLinkCard";
 import { ThemeModal } from "./components/ThemeModal";
 import { UserMenu } from "./components/UserMenu";
 import { fetchAdminReservations, PeluqueriaUnauthorizedError, saveTheme, type ClientCancellation } from "./peluqueria.client";
-import { readLastSeen, readLastSeenCancel, saveLastSeen, saveLastSeenCancel, type OwnerSession } from "./peluqueria.session";
+import { readLastSeen, readLastSeenCancel, readSeenIds, saveLastSeenCancel, saveSeenIds, type OwnerSession } from "./peluqueria.session";
 import { workerWord } from "./peluqueria.shared";
 import { toSalonTheme, type SalonTheme } from "./peluqueria.theme";
 import type { PeluqueriaReservation, PeluqueriaSalon } from "./peluqueria.types";
@@ -70,6 +70,21 @@ export function PeluqueriaAdminPage({ salon, session, onLogout, onThemeChange }:
   const [cancellations, setCancellations] = useState<ClientCancellation[]>([]);
   const [isAdding, setIsAdding] = useState(false);
   const [ownIds, setOwnIds] = useState<number[]>([]);
+  // Avisos por dia (04/12/2026): una reserva nueva queda "sin ver" hasta que
+  // el dueño abre su dia. Las que abrio en esta visita siguen con "NUEVA".
+  const [seenIds, setSeenIds] = useState<number[]>(() => readSeenIds(salon.slug));
+  const [seenNow, setSeenNow] = useState<number[]>([]);
+  const markSeen = useCallback(
+    (ids: number[]) => {
+      setSeenIds((current) => {
+        const next = [...new Set([...current, ...ids])];
+        saveSeenIds(salon.slug, next);
+        return next;
+      });
+      setSeenNow((current) => [...current, ...ids]);
+    },
+    [salon.slug]
+  );
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
   const [toCancel, setToCancel] = useState<PeluqueriaReservation | null>(null);
 
@@ -79,8 +94,6 @@ export function PeluqueriaAdminPage({ salon, session, onLogout, onThemeChange }:
         setReservations(items);
         setCancellations(cancels);
         setErrorMessage(null);
-        const maxId = items.reduce((max, item) => Math.max(max, item.id), 0);
-        if (maxId > readLastSeen(salon.slug)) saveLastSeen(salon.slug, maxId);
         const maxCancel = cancels.reduce((max, item) => Math.max(max, item.id), 0);
         if (maxCancel > readLastSeenCancel(salon.slug)) saveLastSeenCancel(salon.slug, maxCancel);
       })
@@ -106,8 +119,13 @@ export function PeluqueriaAdminPage({ salon, session, onLogout, onThemeChange }:
 
   const visibleReservations = reservations && salon.slug === ONE_PER_BARBER_SLUG ? keepNextPerBarber(reservations) : reservations;
   // Los que carga el dueño no cuentan como "reserva nueva".
-  const fresh = (visibleReservations ?? []).filter((reservation) => reservation.id > lastSeenId && !ownIds.includes(reservation.id));
-  const freshIds = new Set(fresh.map((reservation) => reservation.id));
+  const nowForSeen = new Date();
+  const todayForSeen = `${nowForSeen.getFullYear()}-${String(nowForSeen.getMonth() + 1).padStart(2, "0")}-${String(nowForSeen.getDate()).padStart(2, "0")}`;
+  const fresh = (visibleReservations ?? []).filter(
+    (reservation) => reservation.id > lastSeenId && reservation.date >= todayForSeen && !ownIds.includes(reservation.id) && !seenIds.includes(reservation.id)
+  );
+  const unseenIds = new Set(fresh.map((reservation) => reservation.id));
+  const freshIds = new Set([...unseenIds, ...seenNow]);
   const freshCancels = cancellations.filter((item) => item.id > lastSeenCancelId);
   const bellCount = fresh.length + freshCancels.length;
 
@@ -214,6 +232,7 @@ export function PeluqueriaAdminPage({ salon, session, onLogout, onThemeChange }:
             onClose={() => setIsAdding(false)}
             onSaved={(id, summary) => {
               setOwnIds((current) => [...current, id]);
+              markSeen([id]);
               setSavedMessage(`Agendado: ${summary}`);
               setIsAdding(false);
               load();
@@ -237,7 +256,7 @@ export function PeluqueriaAdminPage({ salon, session, onLogout, onThemeChange }:
 
         {tab === "reservas" && fresh.length > 0 ? (
           <p className="fresh-banner">
-            🔔 <strong>{fresh.length === 1 ? "1 reserva nueva" : `${fresh.length} reservas nuevas`}</strong> desde tu última visita
+            🔔 <strong>{fresh.length === 1 ? "1 reserva nueva" : `${fresh.length} reservas nuevas`}</strong> sin ver: tocá el día con el puntito rojo
           </p>
         ) : tab === "reservas" && reservations && freshCancels.length === 0 ? (
           <p className="status-text fresh-empty">✔ Estás al día, no hay reservas nuevas.</p>
@@ -254,6 +273,8 @@ export function PeluqueriaAdminPage({ salon, session, onLogout, onThemeChange }:
           <ReservationsView
             reservations={visibleReservations ?? reservations}
             freshIds={freshIds}
+            unseenIds={unseenIds}
+            onSeen={markSeen}
             salonName={salon.name}
             onGoToLink={() => setTab("link")}
             onCancel={(reservation) => {
