@@ -224,13 +224,15 @@ export function PeluqueriaAdminPage({ salon, session, onLogout, onThemeChange }:
         ) : null}
 
         {tab === "reservas" && freshCancels.length > 0 ? (
-          <div className="cancel-banner">
+          // Siempre plegado (04/12/2026): una sola fila; al tocarla se ven las cancelaciones.
+          <details className="cancel-banner">
+            <summary>
+              ❌ <strong>{freshCancels.length === 1 ? "1 cancelación" : `${freshCancels.length} cancelaciones`}</strong> desde tu última visita
+            </summary>
             {freshCancels.map((item) => (
-              <p key={item.id}>
-                ❌ <strong>Canceló su turno:</strong> {item.detail}
-              </p>
+              <p key={item.id}>Canceló su turno: {item.detail}</p>
             ))}
-          </div>
+          </details>
         ) : null}
 
         {tab === "reservas" && fresh.length > 0 ? (

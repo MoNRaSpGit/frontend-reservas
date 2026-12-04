@@ -1332,3 +1332,7 @@ html[data-theme]:not([data-theme="dorado"]) .app-footer img { filter: brightness
 .res-day-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--color-danger); margin-left: auto; }
 .res-day-dot + .res-day-count { margin-left: 0; }
 .res-day-arrow { font-size: 14px; color: var(--color-muted); width: 14px; text-align: center; }
+
+/* Cancelaciones plegadas (04/12/2026). */
+.cancel-banner summary { cursor: pointer; font-size: 14px; list-style-position: inside; }
+.cancel-banner[open] summary { margin-bottom: 6px; }
