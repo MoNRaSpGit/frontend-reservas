@@ -230,9 +230,11 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
           firstKey={todayKey}
           lastKey={lastBookableKey}
           selectedKey={selectedDateKey}
-          onPick={(key) => {
+          onPick={(key) => setSelectedDateKey(key)}
+          onPickSlot={(key, time) => {
             setSelectedDateKey(key);
             setShowCalendar(false);
+            handleOpenBooking(time);
           }}
           onClose={() => setShowCalendar(false)}
         />

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { fetchBusySlots } from "../peluqueria.client";
-import { buildSlotsForWeekday, formatDateKey, isSlotInThePast, MONTH_LABELS } from "../peluqueria.shared";
+import { buildSlotsForWeekday, formatDateKey, isSlotInThePast, MONTH_LABELS, WEEKDAY_LABELS } from "../peluqueria.shared";
 import type { PeluqueriaSchedule } from "../peluqueria.types";
 
 // "Ver más fechas" (04/12/2026, Lalita: se reserva hasta 60 dias). Calendario
@@ -18,6 +18,8 @@ type Props = {
   lastKey: string; // ultimo dia reservable
   selectedKey: string;
   onPick: (dateKey: string) => void;
+  // Encadenado (04/12/2026): al tocar un horario se va directo a nombre y celular.
+  onPickSlot: (dateKey: string, time: string) => void;
   onClose: () => void;
 };
 
@@ -26,7 +28,9 @@ function keyToDate(key: string) {
   return new Date(year, month - 1, day);
 }
 
-export function CalendarPicker({ slug, barberId, schedule, firstKey, lastKey, selectedKey, onPick, onClose }: Props) {
+export function CalendarPicker({ slug, barberId, schedule, firstKey, lastKey, selectedKey, onPick, onPickSlot, onClose }: Props) {
+  // Paso 2 dentro del mismo cartel: el dia elegido y sus horarios.
+  const [pickedKey, setPickedKey] = useState<string | null>(null);
   const first = keyToDate(firstKey);
   const last = keyToDate(lastKey);
   const start = keyToDate(selectedKey >= firstKey && selectedKey <= lastKey ? selectedKey : firstKey);
@@ -77,9 +81,47 @@ export function CalendarPicker({ slug, barberId, schedule, firstKey, lastKey, se
     setView({ year: next.getFullYear(), month: next.getMonth() });
   }
 
+  if (pickedKey) {
+    const date = keyToDate(pickedKey);
+    const slots = buildSlotsForWeekday(schedule, date.getDay());
+    return createPortal(
+      <div className="modal-backdrop" role="presentation" onClick={onClose}>
+        <div className="modal-card calendar-card" role="dialog" aria-modal="true" aria-label="Elegí un horario" onClick={(event) => event.stopPropagation()}>
+          <button type="button" className="calendar-back" onClick={() => setPickedKey(null)}>
+            ← Cambiar fecha
+          </button>
+          <h2 className="calendar-day-title">
+            {WEEKDAY_LABELS[date.getDay()]} {date.getDate()} de {MONTH_LABELS[date.getMonth()]}
+          </h2>
+          <p className="calendar-note">¿A qué hora?</p>
+          <div className="slots-grid calendar-slots">
+            {slots.map((time) => {
+              const isPast = isSlotInThePast(pickedKey, time);
+              const isBusy = busy?.has(`${pickedKey} ${time}`) ?? false;
+              const disabled = isPast || isBusy;
+              return (
+                <button key={time} type="button" className={disabled ? "slot-button slot-button-disabled" : "slot-button"} disabled={disabled} onClick={() => onPickSlot(pickedKey, time)}>
+                  {time}
+                  {isBusy && !isPast ? <span className="slot-busy-label">Ocupado</span> : null}
+                </button>
+              );
+            })}
+          </div>
+          <div className="modal-actions">
+            <button type="button" className="ghost-button" onClick={onClose}>
+              Cerrar
+            </button>
+          </div>
+        </div>
+      </div>,
+      document.body
+    );
+  }
+
   return createPortal(
     <div className="modal-backdrop" role="presentation" onClick={onClose}>
       <div className="modal-card calendar-card" role="dialog" aria-modal="true" aria-label="Elegí una fecha" onClick={(event) => event.stopPropagation()}>
+        <p className="calendar-note calendar-note-top">Tocá el día que querés</p>
         <div className="calendar-head">
           <button type="button" onClick={() => shift(-1)} disabled={!canPrev} aria-label="Mes anterior">
             ‹
@@ -105,10 +147,13 @@ export function CalendarPicker({ slug, barberId, schedule, firstKey, lastKey, se
               <button
                 key={cell.key}
                 type="button"
-                className={`calendar-day calendar-day-${cell.state}${cell.key === selectedKey ? " calendar-day-selected" : ""}`}
+                className={`calendar-day calendar-day-${cell.state}${cell.key === (pickedKey ?? selectedKey) ? " calendar-day-selected" : ""}${cell.key === firstKey ? " calendar-day-today" : ""}`}
                 disabled={cell.state !== "free" || busy === null}
                 aria-label={`${cell.day} ${cell.state === "full" ? "(completo)" : cell.state === "closed" ? "(cerrado)" : ""}`}
-                onClick={() => onPick(cell.key)}
+                onClick={() => {
+                  setPickedKey(cell.key);
+                  onPick(cell.key);
+                }}
               >
                 {cell.day}
               </button>

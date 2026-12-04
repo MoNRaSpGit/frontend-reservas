@@ -1217,3 +1217,20 @@ button {
 .calendar-dot-free { background: var(--color-surface-2); border: 1px solid rgba(var(--accent-rgb), 0.6); }
 .calendar-dot-full { background: rgba(229, 57, 70, 0.3); border: 1px solid rgba(229, 57, 70, 0.7); }
 .calendar-dot-closed { background: var(--color-border); }
+
+/* Calendario v2 (04/12/2026): colores bien distintos + paso de horarios. */
+.calendar-day-free { background: #fff; color: var(--color-text); border: 2px solid var(--color-accent); }
+:root:not([data-theme]) .calendar-day-free { background: var(--color-surface-2); }
+.calendar-day-full { background: #fde2e4; color: #c62828; border: 2px solid #e57373; text-decoration: line-through; }
+.calendar-day-closed { background: transparent; border: 1px dashed var(--color-border); color: var(--color-muted); opacity: 0.5; }
+.calendar-day-selected { background: var(--gradient); color: #fff; border-color: transparent; box-shadow: 0 6px 16px rgba(var(--accent-rgb), 0.4); }
+.calendar-day-today { position: relative; }
+.calendar-day-today::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: currentColor; }
+.calendar-dot-free { background: #fff; border: 2px solid var(--color-accent); }
+.calendar-dot-full { background: #fde2e4; border: 2px solid #e57373; }
+.calendar-dot-closed { background: transparent; border: 1px dashed var(--color-muted); }
+.calendar-note-top { margin: 0 0 8px; }
+.calendar-back { border: 0; background: transparent; color: var(--color-muted); font-family: inherit; font-size: 14px; font-weight: 700; padding: 0; margin-bottom: 8px; cursor: pointer; }
+.calendar-day-title { margin: 0; font-size: 22px; }
+.calendar-slots { margin-top: 12px; }
+.phone-hint { display: block; margin-top: 6px; font-size: 12px; color: var(--color-danger); }

@@ -16,6 +16,19 @@ type BookingModalProps = {
   onConfirm: (clientName: string, clientPhone: string, serviceIds: string[], serviceGroups: string[]) => void;
 };
 
+// Celular de Uruguay (04/12/2026): 09X XXX XXX, 9 digitos. Se ve con espacios
+// mientras se escribe y se manda sin espacios.
+function phoneDigits(value: string) {
+  return value.replace(/\D/g, "").slice(0, 9);
+}
+function formatPhone(value: string) {
+  const digits = phoneDigits(value);
+  return [digits.slice(0, 3), digits.slice(3, 6), digits.slice(6, 9)].filter(Boolean).join(" ");
+}
+function isValidPhone(value: string) {
+  return /^09\d{7}$/.test(phoneDigits(value));
+}
+
 export function BookingModal({ dateLabel, time, barberName, services = [], serviceVersion = 1, isSubmitting, errorMessage, onCancel, onConfirm }: BookingModalProps) {
   // Si este celular ya reservo antes, se le pregunta "¿sos vos?" en vez de
   // pedirle todo de nuevo. "No soy yo" borra lo recordado y muestra el formulario.
@@ -36,8 +49,8 @@ export function BookingModal({ dateLabel, time, barberName, services = [], servi
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!clientName.trim() || !clientPhone.trim() || isSubmitting) return;
-    onConfirm(clientName.trim(), clientPhone.trim(), sentIds, sentGroups);
+    if (!clientName.trim() || !isValidPhone(clientPhone) || isSubmitting) return;
+    onConfirm(clientName.trim(), phoneDigits(clientPhone), sentIds, sentGroups);
   }
 
   function handleNotMe() {
@@ -94,11 +107,16 @@ export function BookingModal({ dateLabel, time, barberName, services = [], servi
               <span>Celular</span>
               <input
                 type="tel"
+                inputMode="numeric"
+                autoComplete="tel"
                 value={clientPhone}
-                onChange={(event) => setClientPhone(event.target.value)}
-                placeholder="099123456"
+                onChange={(event) => setClientPhone(formatPhone(event.target.value))}
+                placeholder="099 123 456"
                 disabled={isSubmitting}
               />
+              {phoneDigits(clientPhone).length > 0 && !isValidPhone(clientPhone) ? (
+                <small className="phone-hint">Celular de 9 números que empiece con 09 (ej. 099 123 456)</small>
+              ) : null}
             </label>
 
             {chooser}
@@ -111,7 +129,7 @@ export function BookingModal({ dateLabel, time, barberName, services = [], servi
               <button type="button" className="ghost-button" onClick={onCancel} disabled={isSubmitting}>
                 Cancelar
               </button>
-              <button type="submit" className="primary-button" disabled={isSubmitting || !clientName.trim() || !clientPhone.trim()}>
+              <button type="submit" className="primary-button" disabled={isSubmitting || !clientName.trim() || !isValidPhone(clientPhone)}>
                 {isSubmitting ? "Reservando…" : "Confirmar"}
               </button>
             </div>
