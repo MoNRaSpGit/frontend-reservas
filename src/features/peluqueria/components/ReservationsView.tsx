@@ -126,7 +126,6 @@ export function ReservationsView({
   // abierto solo el dia mas cercano con turnos y los que tienen una reserva
   // NUEVA; el resto se abre/cierra tocando. Lo que toca el dueño manda.
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
-  const firstKey = upcomingGroups[0]?.[0];
 
   if (reservations.length === 0) {
     return (
@@ -146,7 +145,7 @@ export function ReservationsView({
       {upcomingGroups.map(([key, items]) => {
         const title = dayTitle(key, todayKey, tomorrowKey);
         const hasFresh = items.some((reservation) => freshIds.has(reservation.id));
-        const open = toggled[key] ?? (key === firstKey || hasFresh);
+        const open = toggled[key] ?? false; // todos plegados de entrada (pedido 04/12/2026)
         return (
           <section key={key} className={open ? "res-day res-day-open" : "res-day res-day-closed"}>
             <h2 className="res-day-title">
