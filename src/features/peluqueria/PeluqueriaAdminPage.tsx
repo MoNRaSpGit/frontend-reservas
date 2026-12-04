@@ -67,6 +67,8 @@ export function PeluqueriaAdminPage({ salon, session, onLogout, onThemeChange }:
   const [lastSeenId] = useState(() => readLastSeen(salon.slug));
   // Cancelaciones de clientas (04/12/2026): mismo criterio que las reservas nuevas.
   const [lastSeenCancelId] = useState(() => readLastSeenCancel(salon.slug));
+  // La campanita descuenta las cancelaciones recien cuando abre el cartel (04/12/2026).
+  const [cancelSeenUpTo, setCancelSeenUpTo] = useState(lastSeenCancelId);
   const [cancellations, setCancellations] = useState<ClientCancellation[]>([]);
   const [isAdding, setIsAdding] = useState(false);
   const [ownIds, setOwnIds] = useState<number[]>([]);
@@ -94,8 +96,6 @@ export function PeluqueriaAdminPage({ salon, session, onLogout, onThemeChange }:
         setReservations(items);
         setCancellations(cancels);
         setErrorMessage(null);
-        const maxCancel = cancels.reduce((max, item) => Math.max(max, item.id), 0);
-        if (maxCancel > readLastSeenCancel(salon.slug)) saveLastSeenCancel(salon.slug, maxCancel);
       })
       .catch((error) => {
         if (error instanceof PeluqueriaUnauthorizedError) onLogout();
@@ -127,7 +127,8 @@ export function PeluqueriaAdminPage({ salon, session, onLogout, onThemeChange }:
   const unseenIds = new Set(fresh.map((reservation) => reservation.id));
   const freshIds = new Set([...unseenIds, ...seenNow]);
   const freshCancels = cancellations.filter((item) => item.id > lastSeenCancelId);
-  const bellCount = fresh.length + freshCancels.length;
+  const unseenCancels = cancellations.filter((item) => item.id > cancelSeenUpTo);
+  const bellCount = fresh.length + unseenCancels.length;
 
   const ownerName = session.user.username.charAt(0).toUpperCase() + session.user.username.slice(1);
   const nowDate = new Date();
@@ -244,9 +245,17 @@ export function PeluqueriaAdminPage({ salon, session, onLogout, onThemeChange }:
 
         {tab === "reservas" && freshCancels.length > 0 ? (
           // Siempre plegado (04/12/2026): una sola fila; al tocarla se ven las cancelaciones.
-          <details className="cancel-banner">
+          <details
+            className="cancel-banner"
+            onToggle={(event) => {
+              if (!event.currentTarget.open) return;
+              const maxCancel = cancellations.reduce((max, item) => Math.max(max, item.id), 0);
+              setCancelSeenUpTo(maxCancel);
+              saveLastSeenCancel(salon.slug, maxCancel);
+            }}
+          >
             <summary>
-              ❌ <strong>{freshCancels.length === 1 ? "1 cancelación" : `${freshCancels.length} cancelaciones`}</strong> desde tu última visita
+              ❌ <strong>{freshCancels.length === 1 ? "1 cancelación" : `${freshCancels.length} cancelaciones`}</strong>{unseenCancels.length > 0 ? <i className="res-day-dot cancel-dot" aria-label="Sin ver" /> : null}
             </summary>
             {freshCancels.map((item) => (
               <p key={item.id}>Canceló su turno: {item.detail}</p>

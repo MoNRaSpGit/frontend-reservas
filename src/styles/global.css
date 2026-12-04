@@ -1336,3 +1336,5 @@ html[data-theme]:not([data-theme="dorado"]) .app-footer img { filter: brightness
 /* Cancelaciones plegadas (04/12/2026). */
 .cancel-banner summary { cursor: pointer; font-size: 14px; list-style-position: inside; }
 .cancel-banner[open] summary { margin-bottom: 6px; }
+
+.cancel-dot { display: inline-block; margin-left: 8px; vertical-align: middle; }
