@@ -2,6 +2,8 @@ import type { PeluqueriaSchedule } from "./peluqueria.types";
 
 // Cuantos dias hacia adelante se puede reservar (igual en el backend).
 export const DAYS_AHEAD = 14;
+// Dias corridos de la tira cuando el local tiene plazo propio (maxDays).
+export const STRIP_DAYS = 7;
 
 export const WEEKDAY_LABELS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 export const MONTH_LABELS = [
@@ -70,7 +72,9 @@ export function buildUpcomingSalonDays(schedule: PeluqueriaSchedule, from: Date 
   if (openDays === 0) return days;
 
   // maxDays (03/12/2026, Lalita): solo una semana corrida contando hoy.
-  const limit = schedule.maxDays ?? 60;
+  // 04/12/2026: con maxDays > 7 la tira igual muestra solo la primera semana;
+  // las demas fechas se eligen en el calendario ("Ver más fechas").
+  const limit = Math.min(schedule.maxDays ?? 60, schedule.maxDays ? STRIP_DAYS : 60);
   for (let guard = 0; days.length < DAYS_AHEAD && guard < Math.min(60, limit); guard++) {
     if (buildSlotsForWeekday(schedule, cursor.getDay()).length > 0) {
       days.push({
@@ -85,6 +89,18 @@ export function buildUpcomingSalonDays(schedule: PeluqueriaSchedule, from: Date 
   }
 
   return days;
+}
+
+// Un dia cualquiera (ej. elegido en el calendario) con el mismo formato que la tira.
+export function salonDayFromKey(dateKey: string): SalonDay {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  const date = new Date(year, month - 1, day);
+  return { dateKey, weekday: date.getDay(), weekdayLabel: WEEKDAY_LABELS[date.getDay()], dayNumber: day, monthLabel: MONTH_LABELS[date.getMonth()] };
+}
+
+export function addDaysKey(dateKey: string, days: number): string {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  return formatDateKey(new Date(year, month - 1, day + days));
 }
 
 // Un turno de hoy que ya paso no se puede reservar.

@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { BookingModal } from "./components/BookingModal";
 import { PeluqueroPicker } from "./components/PeluqueroPicker";
-import { createReservation, fetchBusySlots, PeluqueriaSlotTakenError, recordPricesView, recordVisit } from "./peluqueria.client";
+import { createReservation, fetchBusySlots, PeluqueriaSlotTakenError, recordCalendarView, recordPricesView, recordVisit } from "./peluqueria.client";
+import { CalendarPicker } from "./components/CalendarPicker";
 import { ClientTabs, hasPrices, PricesList, type ClientTab } from "./components/PricesTab";
 import { saveRememberedClient } from "./peluqueria.session";
-import { buildSlotsForWeekday, buildUpcomingSalonDays, isSlotInThePast, workerWord } from "./peluqueria.shared";
+import { addDaysKey, buildSlotsForWeekday, buildUpcomingSalonDays, formatDateKey, isSlotInThePast, salonDayFromKey, STRIP_DAYS, workerWord } from "./peluqueria.shared";
 import type { PeluqueriaBarber, PeluqueriaSalon } from "./peluqueria.types";
 
 export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
@@ -38,8 +39,28 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
   const [bookingError, setBookingError] = useState<string | null>(null);
   const [confirmedMessage, setConfirmedMessage] = useState<string | null>(null);
 
+  // "Ver más fechas" (04/12/2026): solo si el local deja reservar mas alla de la tira.
+  const todayKey = formatDateKey(new Date());
+  const lastBookableKey = salon.schedule.maxDays && salon.schedule.maxDays > STRIP_DAYS ? addDaysKey(todayKey, salon.schedule.maxDays - 1) : null;
+  const [showCalendar, setShowCalendar] = useState(false);
+  const isFarDay = !salonDays.some((day) => day.dateKey === selectedDateKey);
+
   const firstDateKey = salonDays[0]?.dateKey;
   const lastDateKey = salonDays[salonDays.length - 1]?.dateKey;
+  // Dia elegido en el calendario (fuera de la tira): se piden SOLO sus ocupados.
+  const [farBusy, setFarBusy] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    if (!selectedBarber || !isFarDay || !selectedDateKey) return;
+    let cancelled = false;
+    fetchBusySlots(salon.slug, selectedBarber.id, selectedDateKey, selectedDateKey)
+      .then((slots) => {
+        if (!cancelled) setFarBusy(new Set(slots.map((slot) => `${slot.date} ${slot.time}`)));
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [salon.slug, selectedBarber, isFarDay, selectedDateKey, confirmedMessage]);
 
   // Cuenta la visita en Movimientos (una vez por local abierto).
   useEffect(() => {
@@ -72,7 +93,7 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
     // una reserva (ver handleConfirmBooking), via confirmedMessage.
   }, [salon.slug, selectedBarber, firstDateKey, lastDateKey, confirmedMessage]);
 
-  const selectedDay = salonDays.find((day) => day.dateKey === selectedDateKey);
+  const selectedDay = salonDays.find((day) => day.dateKey === selectedDateKey) ?? (selectedDateKey ? salonDayFromKey(selectedDateKey) : undefined);
   const daySlots = useMemo(() => (selectedDay ? buildSlotsForWeekday(salon.schedule, selectedDay.weekday) : []), [salon.schedule, selectedDay]);
 
   function handleOpenBooking(time: string) {
@@ -188,6 +209,35 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
         ))}
       </div>
 
+      {lastBookableKey && selectedBarber ? (
+        <button
+          type="button"
+          className={isFarDay ? "more-dates-button more-dates-button-active" : "more-dates-button"}
+          onClick={() => {
+            setShowCalendar(true);
+            recordCalendarView(salon.slug);
+          }}
+        >
+          📅 {isFarDay && selectedDay ? `${selectedDay.weekdayLabel} ${selectedDay.dayNumber} de ${selectedDay.monthLabel} · Cambiar fecha` : "Ver más fechas"}
+        </button>
+      ) : null}
+
+      {showCalendar && lastBookableKey && selectedBarber ? (
+        <CalendarPicker
+          slug={salon.slug}
+          barberId={selectedBarber.id}
+          schedule={salon.schedule}
+          firstKey={todayKey}
+          lastKey={lastBookableKey}
+          selectedKey={selectedDateKey}
+          onPick={(key) => {
+            setSelectedDateKey(key);
+            setShowCalendar(false);
+          }}
+          onClose={() => setShowCalendar(false)}
+        />
+      ) : null}
+
       {isLoading ? (
         <p className="status-text">Cargando horarios…</p>
       ) : loadError ? (
@@ -200,7 +250,7 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
           <div className="slots-grid">
             {daySlots.map((time) => {
               const isPast = selectedDay ? isSlotInThePast(selectedDay.dateKey, time) : false;
-              const isBusy = selectedDay ? busySlots.has(`${selectedDay.dateKey} ${time}`) : false;
+              const isBusy = selectedDay ? busySlots.has(`${selectedDay.dateKey} ${time}`) || farBusy.has(`${selectedDay.dateKey} ${time}`) : false;
               const isDisabled = isPast || isBusy;
 
               return (

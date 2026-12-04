@@ -1194,3 +1194,26 @@ button {
 .prices-group li:last-child { border-bottom: 0; }
 .prices-group li strong { color: var(--color-accent); font-size: 17px; white-space: nowrap; }
 .prices-book { width: 100%; }
+
+/* "Ver más fechas" + calendario mensual (04/12/2026, Lalita: hasta 60 dias). */
+.more-dates-button { width: 100%; margin: -4px 0 16px; padding: 12px 14px; border-radius: 14px; border: 1px dashed rgba(var(--accent-rgb), 0.6); background: rgba(var(--accent-rgb), 0.08); color: var(--color-text); font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.more-dates-button-active { border-style: solid; border-color: var(--color-accent); background: rgba(var(--accent-rgb), 0.18); }
+.calendar-card { max-width: 420px; }
+.calendar-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.calendar-head h2 { margin: 0; font-size: 20px; }
+.calendar-head button { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--color-border); background: var(--color-surface-2); color: var(--color-text); font-size: 22px; cursor: pointer; }
+.calendar-head button:disabled { opacity: 0.3; cursor: default; }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.calendar-weekday { text-align: center; font-size: 12px; font-weight: 700; color: var(--color-muted); padding-bottom: 2px; }
+.calendar-day { aspect-ratio: 1; border-radius: 12px; border: 1px solid var(--color-border); font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.calendar-day-free { background: var(--color-surface-2); color: var(--color-text); border-color: rgba(var(--accent-rgb), 0.45); }
+.calendar-day-full { background: rgba(229, 57, 70, 0.14); color: #d32f3c; border-color: rgba(229, 57, 70, 0.55); text-decoration: line-through; cursor: not-allowed; }
+.calendar-day-closed { background: transparent; color: var(--color-muted); opacity: 0.45; cursor: not-allowed; }
+.calendar-day-selected { background: var(--gradient); color: #fff; border-color: transparent; }
+.calendar-note { margin: 10px 0 0; text-align: center; font-size: 13px; color: var(--color-muted); }
+.calendar-legend { display: flex; justify-content: center; gap: 14px; margin: 14px 0 4px; font-size: 13px; color: var(--color-muted); }
+.calendar-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.calendar-dot { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+.calendar-dot-free { background: var(--color-surface-2); border: 1px solid rgba(var(--accent-rgb), 0.6); }
+.calendar-dot-full { background: rgba(229, 57, 70, 0.3); border: 1px solid rgba(229, 57, 70, 0.7); }
+.calendar-dot-closed { background: var(--color-border); }

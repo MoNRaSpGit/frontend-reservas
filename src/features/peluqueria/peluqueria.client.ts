@@ -55,6 +55,11 @@ export function recordPricesView(slug: string) {
   void fetch(buildUrl(`/salons/${encodeURIComponent(slug)}/prices-view`), { method: "POST", keepalive: true }).catch(() => undefined);
 }
 
+// La clienta abrio "Ver más fechas" (04/12/2026, para Movimientos).
+export function recordCalendarView(slug: string) {
+  void fetch(buildUrl(`/salons/${encodeURIComponent(slug)}/calendar-view`), { method: "POST", keepalive: true }).catch(() => undefined);
+}
+
 export async function fetchBusySlots(slug: string, barberId: number, from: string, to: string): Promise<PeluqueriaBusySlot[]> {
   const response = await fetch(buildUrl(`/salons/${encodeURIComponent(slug)}/busy-slots?barberId=${barberId}&from=${from}&to=${to}`));
   if (!response.ok) throw new Error("No se pudieron cargar los horarios ocupados.");
