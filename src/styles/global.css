@@ -1178,3 +1178,19 @@ button {
 .optional-slots-card-open { border-color: rgba(var(--lime-rgb), 0.5); }
 .optional-slots-card .optional-slot { min-width: 90px; padding: 10px 16px; }
 .optional-slots-card .optional-slot-closed { text-decoration: none; color: var(--color-text); }
+
+/* Pestañas Reservar / Precios de la clienta (04/12/2026). El $ va en un
+   circulito con el degrade para que se note. */
+.client-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 16px; padding: 4px; border-radius: 16px; background: var(--color-surface); border: 1px solid var(--color-border); }
+.client-tab { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 10px; border: 0; border-radius: 12px; background: transparent; color: var(--color-muted); font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.client-tab-active { background: var(--color-surface-2); color: var(--color-text); box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.25); }
+.client-tab-icon { font-size: 16px; line-height: 1; }
+.client-tab-money { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--gradient); color: #fff; font-size: 14px; font-weight: 800; }
+.prices-list { display: grid; gap: 14px; }
+.prices-group { padding: 16px; border-radius: 20px; background: var(--color-surface); border: 1px solid var(--color-border); }
+.prices-group h2 { margin: 0 0 10px; font-size: 20px; }
+.prices-group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.prices-group li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 0; border-bottom: 1px dashed var(--color-border); font-size: 16px; }
+.prices-group li:last-child { border-bottom: 0; }
+.prices-group li strong { color: var(--color-accent); font-size: 17px; white-space: nowrap; }
+.prices-book { width: 100%; }

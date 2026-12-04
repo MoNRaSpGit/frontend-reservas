@@ -50,6 +50,11 @@ export function recordVisit(slug: string) {
   void fetch(buildUrl(`/salons/${encodeURIComponent(slug)}/visit`), { method: "POST", keepalive: true }).catch(() => undefined);
 }
 
+// La clienta abrio la pestaña Precios (04/12/2026, para Movimientos). Si falla, nada.
+export function recordPricesView(slug: string) {
+  void fetch(buildUrl(`/salons/${encodeURIComponent(slug)}/prices-view`), { method: "POST", keepalive: true }).catch(() => undefined);
+}
+
 export async function fetchBusySlots(slug: string, barberId: number, from: string, to: string): Promise<PeluqueriaBusySlot[]> {
   const response = await fetch(buildUrl(`/salons/${encodeURIComponent(slug)}/busy-slots?barberId=${barberId}&from=${from}&to=${to}`));
   if (!response.ok) throw new Error("No se pudieron cargar los horarios ocupados.");

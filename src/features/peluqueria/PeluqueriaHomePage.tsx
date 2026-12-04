@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { BookingModal } from "./components/BookingModal";
 import { PeluqueroPicker } from "./components/PeluqueroPicker";
-import { createReservation, fetchBusySlots, PeluqueriaSlotTakenError, recordVisit } from "./peluqueria.client";
+import { createReservation, fetchBusySlots, PeluqueriaSlotTakenError, recordPricesView, recordVisit } from "./peluqueria.client";
+import { ClientTabs, hasPrices, PricesList, type ClientTab } from "./components/PricesTab";
 import { saveRememberedClient } from "./peluqueria.session";
 import { buildSlotsForWeekday, buildUpcomingSalonDays, isSlotInThePast, workerWord } from "./peluqueria.shared";
 import type { PeluqueriaBarber, PeluqueriaSalon } from "./peluqueria.types";
@@ -112,6 +113,25 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
     }
   }
 
+  // Pestañas Reservar / Precios (04/12/2026): solo si el local tiene precios.
+  const [tab, setTab] = useState<ClientTab>("reservar");
+  const showTabs = hasPrices(services);
+  function changeTab(next: ClientTab) {
+    if (next === tab) return;
+    setTab(next);
+    if (next === "precios") recordPricesView(salon.slug);
+    window.scrollTo({ top: 0 });
+  }
+
+  if (showTabs && tab === "precios") {
+    return (
+      <div className="peluqueria-page">
+        <ClientTabs tab={tab} onChange={changeTab} />
+        <PricesList services={services} onBook={() => changeTab("reservar")} />
+      </div>
+    );
+  }
+
   if (!selectedBarber) {
     return <PeluqueroPicker barbers={salon.barbers} onSelect={setSelectedBarber} />;
   }
@@ -139,6 +159,8 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
           ))}
         </div>
       ) : null}
+
+      {showTabs ? <ClientTabs tab={tab} onChange={changeTab} /> : null}
 
       <header className="peluqueria-header">
         <h1>
