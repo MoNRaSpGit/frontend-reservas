@@ -230,13 +230,18 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
           firstKey={todayKey}
           lastKey={lastBookableKey}
           selectedKey={selectedDateKey}
-          onPick={(key) => setSelectedDateKey(key)}
+          // Elegir el dia solo marca el calendario: la pagina cambia recien al tocar un horario.
+          onPick={() => undefined}
           onPickSlot={(key, time) => {
             setSelectedDateKey(key);
             setShowCalendar(false);
             handleOpenBooking(time);
           }}
-          onClose={() => setShowCalendar(false)}
+          // Cerrar sin elegir horario (04/12/2026): vuelve la tira y "Ver más fechas".
+          onClose={() => {
+            setShowCalendar(false);
+            if (isFarDay) setSelectedDateKey(salonDays[0]?.dateKey ?? "");
+          }}
         />
       ) : null}
 
