@@ -11,6 +11,7 @@ import type { PeluqueriaSalon } from "./peluqueria.types";
 
 // Ruteo por hash (GitHub Pages no sirve rutas de verdad):
 //   #/<local>          -> la clienta reserva su turno en ese local
+//   /<local>/          -> lo mismo, con el logo del local en la vista previa (10/12/2026)
 //   #/<local>/admin    -> panel del dueño de ese local (con login)
 //   (sin hash) o #admin -> entrada del DUEÑO: login, y si ya tiene sesion
 //                           pasa directo al panel de su local (25/11/2026)
@@ -23,8 +24,22 @@ const DEMO_SLUG = "demo";
 
 const LOGIN_HEADER = { name: "Reservas", logoUrl: null };
 
+// Pagina propia de un local ("<base>/katy/", ver salonPages.json): sin hash
+// es el link de la clienta de ese local.
+function readPathSlug(): string | null {
+  const base = import.meta.env.BASE_URL;
+  const path = window.location.pathname;
+  if (!path.startsWith(base)) return null;
+  const rest = path.slice(base.length).replace(/\/(index\.html)?$/, "");
+  return /^[a-z0-9-]+$/i.test(rest) ? rest.toLowerCase() : null;
+}
+
 function readRoute(): Route {
   const hash = window.location.hash.replace(/^#\/?/, "");
+  if (hash === "") {
+    const pathSlug = readPathSlug();
+    if (pathSlug) return { slug: pathSlug, admin: false, view: false };
+  }
   if (hash === "" || hash === "admin") return { slug: null, admin: true, view: false };
   const [slug, section] = hash.split("/");
   return { slug: slug?.trim().toLowerCase() || null, admin: section === "admin", view: section === "ver" };

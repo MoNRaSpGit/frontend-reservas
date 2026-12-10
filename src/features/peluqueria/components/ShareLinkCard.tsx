@@ -1,12 +1,15 @@
 import { useState } from "react";
 import { recordOwnerEvent } from "../peluqueria.client";
+import salonPages from "../salonPages.json";
 
 // Link que el dueño le manda a sus clientes para que reserven. Se arma con la
 // direccion real de la app + el codigo de su local, y se puede copiar o
 // mandar directo por WhatsApp.
 export function ShareLinkCard({ token, slug, salonName }: { token: string; slug: string; salonName: string }) {
   const [copied, setCopied] = useState(false);
-  const link = `${window.location.origin}${import.meta.env.BASE_URL}#/${slug}`;
+  // Si el local tiene pagina propia (con su logo al compartir), se da esa.
+  const hasOwnPage = Object.prototype.hasOwnProperty.call(salonPages, slug);
+  const link = `${window.location.origin}${import.meta.env.BASE_URL}${hasOwnPage ? `${slug}/` : `#/${slug}`}`;
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(`Reservá tu turno en ${salonName} desde acá: ${link}`)}`;
 
   async function copyLink() {
