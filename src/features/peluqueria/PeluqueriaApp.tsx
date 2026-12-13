@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { readPathSlug } from "./pathSlug";
 import { DemoReservationsPage } from "./DemoReservationsPage";
 import { PeluqueriaAdminPage } from "./PeluqueriaAdminPage";
 import { PeluqueriaHomePage } from "./PeluqueriaHomePage";
@@ -23,16 +24,6 @@ type Route = { slug: string | null; admin: boolean; view: boolean };
 const DEMO_SLUG = "demo";
 
 const LOGIN_HEADER = { name: "Reservas", logoUrl: null };
-
-// Pagina propia de un local ("<base>/katy/", ver salonPages.json): sin hash
-// es el link de la clienta de ese local.
-function readPathSlug(): string | null {
-  const base = import.meta.env.BASE_URL;
-  const path = window.location.pathname;
-  if (!path.startsWith(base)) return null;
-  const rest = path.slice(base.length).replace(/\/(index\.html)?$/, "");
-  return /^[a-z0-9-]+$/i.test(rest) ? rest.toLowerCase() : null;
-}
 
 function readRoute(): Route {
   const hash = window.location.hash.replace(/^#\/?/, "");

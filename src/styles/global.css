@@ -758,7 +758,8 @@ button {
 /* Firma Logic Lab camuflada (04/12/2026): abajo a la derecha, al final de la pagina (no flotante). */
 .app-footer { margin-top: auto; padding: 18px 18px 20px; display: flex; justify-content: flex-end; }
 .app-footer a { display: inline-flex; align-items: center; gap: 6px; color: var(--color-text); opacity: 0.38; font-family: Outfit, system-ui, sans-serif; font-weight: 700; font-size: 12.5px; text-decoration: none; }
-.app-footer img { height: 18px; width: auto; display: block; }
+/* 13/12/2026: se ve solo el cerebro (el "Logic Lab" de adentro del dibujo quedaba diminuto y repetido). */
+.app-footer img { width: 24px; height: 17px; object-fit: cover; object-position: top; display: block; }
 /* Temas claros (rosa, nude, lavanda, verde agua): logo en negro, como en el video. */
 html[data-theme]:not([data-theme="dorado"]) .app-footer a { opacity: 0.45; }
 html[data-theme]:not([data-theme="dorado"]) .app-footer img { filter: brightness(0); }
