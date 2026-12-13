@@ -10,7 +10,10 @@ export function ShareLinkCard({ token, slug, salonName }: { token: string; slug:
   // Si el local tiene pagina propia (con su logo al compartir), se da esa.
   const hasOwnPage = Object.prototype.hasOwnProperty.call(salonPages, slug);
   const link = `${window.location.origin}${import.meta.env.BASE_URL}${hasOwnPage ? `${slug}/` : `#/${slug}`}`;
-  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(`Reservá tu turno en ${salonName} desde acá: ${link}`)}`;
+  // Locales con saludo propio (salonPages.json): el mensaje de WhatsApp lo usa.
+  const page = (salonPages as Record<string, { title?: string }>)[slug];
+  const message = page?.title ? `${page.title}\n¿Te gustaría reservar un turno? Hacé clic acá 👉 ${link}` : `Reservá tu turno en ${salonName} desde acá: ${link}`;
+  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
 
   async function copyLink() {
     recordOwnerEvent(token, "copy_link");

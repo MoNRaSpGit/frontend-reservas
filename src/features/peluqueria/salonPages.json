@@ -1,5 +1,15 @@
 {
   "olympia": { "name": "Barbería Olympia", "logo": "logos/olympia.png" },
-  "lalita": { "name": "Lalita Nails", "logo": "logos/lalita.png" },
-  "katy": { "name": "Katy Bentos Nail Art", "logo": "logos/katy.jpg" }
+  "lalita": {
+    "name": "Lalita Nails",
+    "logo": "logos/lalita.png",
+    "title": "¡Hola! Gracias por comunicarte con Lalita Nails 💅",
+    "description": "¿Te gustaría reservar un turno? Tocá acá y elegí tu día y hora."
+  },
+  "katy": {
+    "name": "Katy Bentos Nail Art",
+    "logo": "logos/katy.jpg",
+    "title": "¡Hola! Gracias por comunicarte con Katy Bentos Nail Art 💅",
+    "description": "¿Te gustaría reservar un turno? Tocá acá y elegí tu día y hora."
+  }
 }
