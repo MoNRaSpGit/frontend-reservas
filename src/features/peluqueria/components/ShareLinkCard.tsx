@@ -6,19 +6,19 @@ import salonPages from "../salonPages.json";
 // direccion real de la app + el codigo de su local, y se puede copiar o
 // mandar directo por WhatsApp.
 //
-// Locales con saludo propio (title en salonPages.json): el saludo va UNA sola vez,
-// en la tarjeta que arma WhatsApp (logo + titulo + descripcion, ver vite.config.ts).
-// El mensaje lleva solo el link ARRIBA y "Tocá la imagen de arriba" (17/12/2026):
-// en los estados el texto del link no se toca, solo la tarjeta con la imagen.
+// Locales con saludo propio (greeting en salonPages.json): el mensaje es el link
+// ARRIBA + el saludo largo + "hacé clic en la imagen de arriba" (17/12/2026). El texto
+// DENTRO de la tarjeta que arma WhatsApp es corto y aparte (ver vite.config.ts): en los
+// estados el texto del link no se toca, solo la tarjeta con la imagen.
 export function ShareLinkCard({ token, slug, salonName }: { token: string; slug: string; salonName: string }) {
   const [copied, setCopied] = useState<"message" | "link" | null>(null);
   // Si el local tiene pagina propia (con su logo al compartir), se da esa.
   const hasOwnPage = Object.prototype.hasOwnProperty.call(salonPages, slug);
   const link = `${window.location.origin}${import.meta.env.BASE_URL}${hasOwnPage ? `${slug}/` : `#/${slug}`}`;
-  const page = (salonPages as Record<string, { title?: string }>)[slug];
-  const hasGreeting = Boolean(page?.title);
+  const page = (salonPages as Record<string, { greeting?: string }>)[slug];
+  const hasGreeting = Boolean(page?.greeting);
   const message = hasGreeting
-    ? `${link}\n\nTocá la imagen de arriba ☝️`
+    ? `${link}\n\n${page?.greeting}\n\n¿Te gustaría reservar un turno?\n\nPara reservar, hacé clic en la imagen de arriba ☝️`
     : `Reservá tu turno en ${salonName} desde acá: ${link}`;
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
 
@@ -47,7 +47,7 @@ export function ShareLinkCard({ token, slug, salonName }: { token: string; slug:
       <strong>{hasGreeting ? "Mensaje para tus clientes" : "Link para tus clientes"}</strong>
       <p className="share-hint">
         {hasGreeting
-          ? "Copialo y pegalo en tu estado o en un chat de WhatsApp: se arma una tarjeta con tu logo y el saludo. Tus clientes tienen que tocar esa imagen (en un estado, el texto del link no se toca)."
+          ? "Copialo y pegalo en tu estado o en un chat de WhatsApp: se arma una tarjeta con tu logo. Tus clientes tienen que tocar esa imagen (en un estado, el texto del link no se toca)."
           : "Mandáselo por WhatsApp o ponelo en tu Instagram: ahí reservan solos. En un estado de WhatsApp el texto del link no se toca: tus clientes tienen que tocar la imagen (el logo)."}
       </p>
       <code id="share-link-text" className={hasGreeting ? "share-link share-message" : "share-link"}>

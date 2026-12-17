@@ -2,25 +2,21 @@
   "olympia": {
     "name": "Barbería Olympia",
     "logo": "logos/olympia.png",
-    "title": "¡Hola! Gracias por comunicarte con Barbería Olympia 💈",
-    "description": "¿Te gustaría reservar un turno? Tocá acá y elegí tu día y hora."
+    "greeting": "¡Hola! Gracias por comunicarte con Barbería Olympia 💈"
   },
   "lalita": {
     "name": "Lalita",
     "logo": "logos/lalita.png",
-    "title": "¡Hola! Gracias por comunicarte con Lalita 💅",
-    "description": "¿Te gustaría reservar un turno? Tocá acá y elegí tu día y hora."
+    "greeting": "¡Hola! Gracias por comunicarte con Lalita 💅"
   },
   "katy": {
     "name": "Katy Bentos",
     "logo": "logos/katy.jpg",
-    "title": "¡Hola! Gracias por comunicarte con Katy Bentos 💅",
-    "description": "¿Te gustaría reservar un turno? Tocá acá y elegí tu día y hora."
+    "greeting": "¡Hola! Gracias por comunicarte con Katy Bentos 💅"
   },
   "juan": {
     "name": "Barbería Juan",
     "logo": "icono-512.png",
-    "title": "¡Hola! Gracias por comunicarte con Barbería Juan 💈",
-    "description": "¿Te gustaría reservar un turno? Tocá acá y elegí tu día y hora."
+    "greeting": "¡Hola! Gracias por comunicarte con Barbería Juan 💈"
   }
 }

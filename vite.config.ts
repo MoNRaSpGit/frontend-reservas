@@ -26,7 +26,7 @@ function resolveGitShortSha() {
 // Los que leen la vista previa no ejecutan la app ni miran lo que va despues
 // del "#", por eso cada local necesita su propio index.html. Locales en
 // src/features/peluqueria/salonPages.json.
-const salonPages = JSON.parse(readFileSync(resolve(__dirname, "src/features/peluqueria/salonPages.json"), "utf8")) as Record<string, { name: string; logo: string; title?: string; description?: string }>;
+const salonPages = JSON.parse(readFileSync(resolve(__dirname, "src/features/peluqueria/salonPages.json"), "utf8")) as Record<string, { name: string; logo: string; greeting?: string }>;
 const PAGES_ORIGIN = "https://monraspgit.github.io";
 
 function escapeHtml(value: string) {
@@ -39,9 +39,11 @@ function writeSalonPages(outDir: string, base: string) {
     const name = escapeHtml(page.name);
     const logoUrl = `${PAGES_ORIGIN}${base}${page.logo}`;
     const pageUrl = `${PAGES_ORIGIN}${base}${slug}/`;
-    // 13/12/2026: cada local puede tener su saludo en la vista previa del link (title/description).
-    const title = escapeHtml(page.title ?? `Reservá tu turno · ${page.name}`);
-    const description = escapeHtml(page.description ?? "Reservá tu turno online, sin registrarte.");
+    // 17/12/2026 (pedido del usuario): el texto DENTRO de la tarjeta del link es
+    // corto y igual para todos ("tocá la imagen de arriba"); el saludo largo va en
+    // el mensaje de afuera (greeting, ver ShareLinkCard.tsx).
+    const title = "Para reservar, tocá la imagen de arriba 👆";
+    const description = "Elegí tu día y hora.";
     const meta = [
       `<meta name="description" content="${description}" />`,
       `<meta property="og:type" content="website" />`,
