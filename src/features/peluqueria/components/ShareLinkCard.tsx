@@ -12,7 +12,7 @@ export function ShareLinkCard({ token, slug, salonName }: { token: string; slug:
   const link = `${window.location.origin}${import.meta.env.BASE_URL}${hasOwnPage ? `${slug}/` : `#/${slug}`}`;
   // Locales con saludo propio (salonPages.json): el mensaje de WhatsApp lo usa.
   const page = (salonPages as Record<string, { title?: string }>)[slug];
-  const message = page?.title ? `${page.title}\n\n¿Te gustaría reservar un turno?\n\nHacé clic acá 👇\n${link}` : `Reservá tu turno en ${salonName} desde acá: ${link}`;
+  const message = page?.title ? `${page.title}\n\n¿Te gustaría reservar un turno?\n\nTocá la imagen de abajo para reservar 👇\n${link}` : `Reservá tu turno en ${salonName} desde acá: ${link}`;
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
 
   async function copyLink() {
@@ -38,7 +38,7 @@ export function ShareLinkCard({ token, slug, salonName }: { token: string; slug:
   return (
     <section className="share-card">
       <strong>Link para tus clientes</strong>
-      <p className="share-hint">Mandáselo por WhatsApp o ponelo en tu Instagram: ahí reservan solos.</p>
+      <p className="share-hint">Mandáselo por WhatsApp o ponelo en tu Instagram: ahí reservan solos. En un estado de WhatsApp el texto del link no se toca: tus clientes tienen que tocar la imagen (el logo).</p>
       <code id="share-link-text" className="share-link">
         {link}
       </code>
