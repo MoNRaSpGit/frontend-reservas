@@ -1339,3 +1339,7 @@ html[data-theme]:not([data-theme="dorado"]) .app-footer img { filter: brightness
 .cancel-banner[open] summary { margin-bottom: 6px; }
 
 .cancel-dot { display: inline-block; margin-left: 8px; vertical-align: middle; }
+
+/* 17/12/2026: mensaje completo (con saludo) en la pestaña Link. */
+.share-link.share-message { white-space: pre-line; text-align: left; word-break: break-word; line-height: 1.5; }
+.share-only-link { justify-self: center; padding: 6px 4px; border: 0; background: none; color: var(--color-muted); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
