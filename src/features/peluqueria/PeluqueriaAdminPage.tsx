@@ -266,7 +266,7 @@ export function PeluqueriaAdminPage({ salon, session, onLogout, onThemeChange }:
 
         {tab === "reservas" && fresh.length > 0 ? (
           <p className="fresh-banner">
-            🔔 <strong>{fresh.length === 1 ? "1 reserva nueva" : `${fresh.length} reservas nuevas`}</strong> sin ver: tocá el día con el puntito rojo
+            <strong>{fresh.length === 1 ? "1 reserva nueva" : `${fresh.length} reservas nuevas`}</strong> sin ver: tocá el día con el puntito rojo
           </p>
         ) : tab === "reservas" && reservations && freshCancels.length === 0 ? (
           <p className="status-text fresh-empty">✔ Estás al día, no hay reservas nuevas.</p>
