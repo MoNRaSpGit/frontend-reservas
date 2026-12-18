@@ -98,6 +98,16 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       {
+        // 18/12/2026: la pantalla de apertura de index.html muestra el logo del LOCAL cuando se
+        // entra por su link propio (#/<local>/admin): le pasa el mapa local -> logo.
+        name: "peluqueria-salon-logos",
+        transformIndexHtml() {
+          const base = isGithubPagesBuild ? "/frontend-reservas/" : "/";
+          const logos = Object.fromEntries(Object.entries(salonPages).map(([slug, page]) => [slug, `${base}${page.logo}`]));
+          return [{ tag: "script", children: `window.__SALON_LOGOS__=${JSON.stringify(logos)};`, injectTo: "head-prepend" as const }];
+        }
+      },
+      {
         name: "peluqueria-salon-pages",
         apply: "build",
         closeBundle() {

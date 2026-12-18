@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { loginOwner } from "./peluqueria.client";
+import type { PeluqueriaSalon } from "./peluqueria.types";
 import { loadRememberedUsername, saveRememberedUsername, type OwnerSession } from "./peluqueria.session";
 
 // Entrada al panel del dueño. El usuario y la contraseña los crea Logic Lab al
 // dar de alta la peluqueria; cada usuario ve solo las reservas de su local.
-export function PeluqueriaLoginPage({ onLoggedIn }: { onLoggedIn: (session: OwnerSession) => void }) {
+export function PeluqueriaLoginPage({ salon, onLoggedIn }: { salon?: Pick<PeluqueriaSalon, "name" | "logoUrl">; onLoggedIn: (session: OwnerSession) => void }) {
   const [username, setUsername] = useState(loadRememberedUsername);
   const [rememberUsername, setRememberUsername] = useState(true);
   const [password, setPassword] = useState("");
@@ -31,11 +32,17 @@ export function PeluqueriaLoginPage({ onLoggedIn }: { onLoggedIn: (session: Owne
 
   return (
     <>
-      {/* 18/12/2026: el ingreso muestra el logo de Logic Lab, animado (antes el icono de Reservas). */}
+      {/* 18/12/2026: el mismo efecto (aro que gira + logo que respira) en los dos casos: logo del
+          LOCAL si se entra por su link propio, logo de Logic Lab en la entrada generica. */}
       <div className="login-hero">
         <div className="login-hero__ring">
-          <img className="login-hero__logo" src={`${import.meta.env.BASE_URL}logo-logiclab.png`} alt="Logic Lab" />
+          {salon?.logoUrl ? (
+            <img className="login-hero__logo login-hero__logo--salon" src={salon.logoUrl} alt={salon.name} />
+          ) : (
+            <img className="login-hero__logo" src={`${import.meta.env.BASE_URL}logo-logiclab.png`} alt="Logic Lab" />
+          )}
         </div>
+        {salon?.logoUrl ? <span className="login-hero__name">{salon.name}</span> : null}
       </div>
       <div className="peluqueria-page">
         <header className="peluqueria-header">

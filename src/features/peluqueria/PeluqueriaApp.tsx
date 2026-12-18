@@ -149,9 +149,10 @@ export function PeluqueriaApp() {
     return isOwnerOfThisSalon ? (
       <PeluqueriaAdminPage salon={salon} session={session} onLogout={handleLogout} onThemeChange={handleThemeChange} />
     ) : (
-      // El ingreso es SIEMPRE generico (01/12/2026): el logo y el nombre del
-      // local aparecen recien con la sesion iniciada (y en su link de clientes).
-      <PeluqueriaLoginPage onLoggedIn={handleLoggedIn} />
+      // 18/12/2026 (pedido del usuario): el ingreso por el link PROPIO del local
+      // (#/<local>/admin) lleva el logo del local; solo la entrada generica (la raiz)
+      // lleva el de Logic Lab.
+      <PeluqueriaLoginPage salon={salon} onLoggedIn={handleLoggedIn} />
     );
   }
 

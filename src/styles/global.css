@@ -1352,3 +1352,6 @@ html[data-theme]:not([data-theme="dorado"]) .app-footer img { filter: brightness
 @keyframes login-hero-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
 @keyframes login-hero-glow { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .login-hero__ring::before, .login-hero__ring::after, .login-hero__logo { animation: none; } }
+
+.login-hero__logo--salon { width: 76px; height: 76px; border-radius: 20px; object-fit: cover; filter: none; box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.35); }
+.login-hero__name { font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }

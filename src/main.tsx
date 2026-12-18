@@ -21,3 +21,13 @@ createRoot(document.getElementById("root")!).render(
     <AppUpdateNotice />
   </StrictMode>
 );
+
+// Saca la pantalla de apertura (ver index.html): se queda hasta que pasa ~1 s desde
+// que abrio la pagina, para que se alcance a ver el logo girando aunque cargue rapido.
+const splash = document.getElementById("splash");
+if (splash) {
+  window.setTimeout(() => {
+    splash.classList.add("splash--out");
+    window.setTimeout(() => splash.remove(), 450);
+  }, Math.max(0, 1100 - performance.now()));
+}
