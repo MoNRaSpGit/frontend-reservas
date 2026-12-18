@@ -1355,3 +1355,105 @@ html[data-theme]:not([data-theme="dorado"]) .app-footer img { filter: brightness
 
 .login-hero__logo--salon { width: 76px; height: 76px; border-radius: 20px; object-fit: cover; filter: none; box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.35); }
 .login-hero__name { font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }
+
+/* Cartel de instalar de Logic Lab (18/12/2026): oscuro con dorado y violeta,
+   como la pantalla de apertura. Abajo y centrado; en celular, a todo el ancho. */
+.ll-install {
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(620px, calc(100vw - 24px));
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  color: #f5f3ff;
+  background:
+    radial-gradient(360px 160px at 100% -20%, rgba(139, 92, 246, 0.38), transparent 70%),
+    #0c0b16;
+  border: 1px solid rgba(241, 207, 132, 0.45);
+  box-shadow: 0 14px 40px rgba(12, 11, 22, 0.55), 0 0 0 1px rgba(139, 92, 246, 0.18);
+  z-index: 50;
+  animation: ll-install-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.ll-install__icon {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  box-shadow: 0 0 18px rgba(241, 207, 132, 0.35);
+}
+.ll-install__text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+  font-size: 15px;
+  line-height: 1.35;
+  color: #cfc9e8;
+}
+.ll-install__text strong {
+  font-size: 17px;
+  color: #ffffff;
+}
+.ll-install__actions {
+  flex: none;
+  display: grid;
+  gap: 6px;
+  justify-items: stretch;
+}
+.ll-install__btn {
+  min-height: 46px;
+  padding: 10px 26px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f7dc9b, #e8b94f);
+  color: #1b1405;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(241, 207, 132, 0.35);
+}
+.ll-install__btn:hover {
+  filter: brightness(1.06);
+}
+.ll-install__later {
+  min-height: 34px;
+  padding: 4px 10px;
+  border: none;
+  background: transparent;
+  color: #a79fc9;
+  font-size: 14px;
+  cursor: pointer;
+}
+.ll-install__later:hover {
+  color: #ffffff;
+}
+@keyframes ll-install-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 24px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+@media (max-width: 560px) {
+  .ll-install {
+    flex-wrap: wrap;
+  }
+  .ll-install__actions {
+    width: 100%;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    align-items: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ll-install {
+    animation: none;
+  }
+}

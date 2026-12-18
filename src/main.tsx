@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { PeluqueriaApp } from "./features/peluqueria/PeluqueriaApp";
 import { AppFooter } from "./shared/components/AppFooter";
 import { AppUpdateNotice } from "./shared/components/AppUpdateNotice";
+import { OwnerInstallPrompt } from "./shared/components/OwnerInstallPrompt";
 import "./styles/global.css";
 
 // PWA (02/10/2026): solo en produccion -- en dev el service worker viejo
@@ -19,6 +20,7 @@ createRoot(document.getElementById("root")!).render(
     <PeluqueriaApp />
     <AppFooter />
     <AppUpdateNotice />
+    <OwnerInstallPrompt />
   </StrictMode>
 );
 

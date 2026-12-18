@@ -9,7 +9,7 @@ import { readPathSlug } from "../../features/peluqueria/pathSlug";
 // la mostraban, y al tocarla abre el WhatsApp de Logic Lab (pedido del usuario).
 const LOGIC_LAB_WHATSAPP = "https://wa.me/59892945696?text=" + encodeURIComponent("Hola Logic Lab, vi su sistema de reservas y quiero consultar.");
 
-function isClientPage(): boolean {
+export function isClientPage(): boolean {
   const hash = window.location.hash.replace(/^#\/?/, "");
   if (hash === "") return readPathSlug() !== null;
   if (hash === "admin") return false;
