@@ -10,6 +10,7 @@ import { ReservationsView } from "./components/ReservationsView";
 import { ShareLinkCard } from "./components/ShareLinkCard";
 import { ThemeModal } from "./components/ThemeModal";
 import { UserMenu } from "./components/UserMenu";
+import salonPages from "./salonPages.json";
 import { fetchAdminReservations, PeluqueriaUnauthorizedError, saveTheme, type ClientCancellation } from "./peluqueria.client";
 import { readLastSeen, readLastSeenCancel, readSeenIds, saveLastSeenCancel, saveSeenIds, type OwnerSession } from "./peluqueria.session";
 import { workerWord } from "./peluqueria.shared";
@@ -138,7 +139,7 @@ export function PeluqueriaAdminPage({ salon, session, onLogout, onThemeChange }:
 
   return (
     <>
-      <SalonHeader salon={salon} menu={<UserMenu username={session.user.username} onConfig={() => setTab("config")} onAppearance={() => { setThemeError(null); setShowThemes(true); }} onLogout={onLogout} />} />
+      <SalonHeader salon={salon} menu={<UserMenu username={session.user.username} initials={(salonPages as Record<string, { initials?: string }>)[salon.slug]?.initials} onConfig={() => setTab("config")} onAppearance={() => { setThemeError(null); setShowThemes(true); }} onLogout={onLogout} />} />
       {showThemes ? (
         <ThemeModal theme={toSalonTheme(salon.theme)} saving={themeSaving} errorMessage={themeError} onPick={(next) => void pickTheme(next)} onClose={() => setShowThemes(false)} />
       ) : null}

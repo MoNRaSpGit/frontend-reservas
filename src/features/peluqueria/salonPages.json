@@ -18,9 +18,10 @@
     "description": "¿Te gustaría reservar un turno? Tocá acá y elegí tu día y hora."
   },
   "juan": {
-    "name": "Barbería Juan",
+    "name": "JC Barber",
+    "initials": "JC",
     "logo": "logos/juan.jpg",
-    "title": "¡Hola! Gracias por comunicarte con Barbería Juan 💈",
+    "title": "¡Hola! Gracias por comunicarte con JC Barber 💈",
     "description": "¿Te gustaría reservar un turno? Tocá acá y elegí tu día y hora."
   }
 }

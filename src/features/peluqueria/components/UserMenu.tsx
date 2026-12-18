@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 // Logo del usuario arriba a la derecha: al tocarlo se abre un menu con
 // Configuracion y Cerrar sesion. En la demo (03/12/2026): Resetear reservas en vez de Configuracion.
-export function UserMenu({ username, onConfig, onAppearance, onReset, onLogout }: { username: string; onConfig?: () => void; onAppearance?: () => void; onReset?: () => void; onLogout: () => void }) {
+export function UserMenu({ username, initials, onConfig, onAppearance, onReset, onLogout }: { username: string; initials?: string; onConfig?: () => void; onAppearance?: () => void; onReset?: () => void; onLogout: () => void }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -25,7 +25,7 @@ export function UserMenu({ username, onConfig, onAppearance, onReset, onLogout }
   return (
     <div className="user-menu" ref={rootRef}>
       <button type="button" className="user-menu-button" aria-haspopup="menu" aria-expanded={open} aria-label="Menú del usuario" onClick={() => setOpen((current) => !current)}>
-        {username.charAt(0).toUpperCase()}
+        {initials || username.charAt(0).toUpperCase()}
       </button>
       {open ? (
         <div className="user-menu-panel" role="menu">
