@@ -87,20 +87,29 @@ export function InstallPrompt({ iconFile = "icon-192.png", enabled = true }: Ins
 
   return (
     <aside className="ll-install" role="dialog" aria-label="Instalar la aplicación">
-      <img className="ll-install__icon" src={`${import.meta.env.BASE_URL}${iconFile}`} alt="" width="36" height="36" />
-      {installEvent ? (
-        <>
+      <div className="ll-install__head">
+        <img className="ll-install__icon" src={`${import.meta.env.BASE_URL}${iconFile}`} alt="" width="40" height="40" />
+        <div className="ll-install__text">
+          <strong>Instalar Logic Lab</strong>
+          {installEvent ? (
+            <span>Se abre como una app, sin el navegador.</span>
+          ) : (
+            <span>
+              Tocá <b>Compartir</b> <span aria-hidden="true">⬆️</span> y después <b>Agregar a inicio</b>.
+            </span>
+          )}
+        </div>
+      </div>
+      <div className="ll-install__actions">
+        <button type="button" className="ll-install__later" onClick={dismiss}>
+          {installEvent ? "Ahora no" : "Cerrar"}
+        </button>
+        {installEvent ? (
           <button type="button" className="ll-install__btn" onClick={() => void install()}>
-            Instalar app
+            Instalar
           </button>
-        </>
-      ) : (
-        <span className="ll-install__title">
-          Tocá <b>Compartir</b> <span aria-hidden="true">⬆️</span> y <b>Agregar a inicio</b>
-        </span>
-      )}
-      <button type="button" className="ll-install__later" onClick={dismiss} aria-label="Ahora no">
-        ✕
-      </button>
+        ) : null}
+      </div>
     </aside>
-  );}
+  );
+}
