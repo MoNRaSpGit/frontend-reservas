@@ -8,6 +8,7 @@
     <link rel="icon" href="%BASE_URL%icono.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="%BASE_URL%icono-apple-180.png" />
     <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="Logic Lab" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -24,7 +25,6 @@
       .splash-ring { position: relative; display: grid; place-items: center; width: 150px; height: 150px; border-radius: 50%; }
       .splash-ring::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(241, 207, 132, 0) 0deg, #f1cf84 120deg, rgba(139, 92, 246, 0.9) 240deg, rgba(241, 207, 132, 0) 360deg); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); animation: splash-spin 5s linear infinite; }
       .splash-ring::after { content: ""; position: absolute; inset: 18px; border-radius: 50%; background: radial-gradient(circle, rgba(241, 207, 132, 0.22), transparent 70%); animation: splash-glow 3.2s ease-in-out infinite; }
-      .splash-ring.splash-ring--salon img { width: 96px; height: 96px; border-radius: 22px; object-fit: cover; filter: none; box-shadow: 0 0 22px rgba(139, 92, 246, 0.4); }
       .splash-ring img { position: relative; z-index: 1; width: 88px; height: auto; animation: splash-breathe 3.2s ease-in-out infinite; filter: drop-shadow(0 0 12px rgba(241, 207, 132, 0.45)); }
       @keyframes splash-spin { to { transform: rotate(360deg); } }
       @keyframes splash-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
@@ -39,18 +39,11 @@
         var salonPath = path.indexOf(base) === 0 && path.slice(base.length).replace(/\/(index\.html)?$/, "") !== "";
         var hash = location.hash.replace(/^#\/?/, "");
         var parts = hash.split("/");
-        var logos = window.__SALON_LOGOS__ || {};
-        // Entrada generica (raiz): logo de Logic Lab. Entrada por el link propio de un local
-        // (#/<local>/admin): logo de ESE local. Paginas de las clientas: sin pantalla de apertura.
-        var generic = !salonPath && (hash === "" || hash === "admin");
-        var salonLogo = !salonPath && parts[1] === "admin" ? logos[parts[0].toLowerCase()] : null;
-        if (salonLogo) {
-          var ring = document.querySelector(".splash-ring");
-          ring.className += " splash-ring--salon";
-          document.getElementById("splash-img").src = salonLogo;
-        } else if (!generic) {
-          document.documentElement.className += " no-splash";
-        }
+        // La apertura SIEMPRE es la de Logic Lab (decidido 18/12/2026): entrada generica (raiz)
+        // o link propio del dueno (#/<local>/admin); despues viene el login con el logo del local.
+        // Paginas de las clientas (/katy/, #/katy): sin pantalla de apertura.
+        var owner = !salonPath && (hash === "" || hash === "admin" || parts[1] === "admin");
+        if (!owner) document.documentElement.className += " no-splash";
       })();
     </script>
     <div id="root"></div>

@@ -1,6 +1,6 @@
 {
-  "name": "Reservas",
-  "short_name": "Reservas",
+  "name": "Logic Lab",
+  "short_name": "Logic Lab",
   "description": "Reservá tu turno online, sin registrarte.",
   "lang": "es-UY",
   "start_url": "./",
