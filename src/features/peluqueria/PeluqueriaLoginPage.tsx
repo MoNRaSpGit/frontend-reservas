@@ -1,12 +1,10 @@
 import { useState, type FormEvent } from "react";
-import { SalonHeader } from "./components/SalonHeader";
 import { loginOwner } from "./peluqueria.client";
 import { loadRememberedUsername, saveRememberedUsername, type OwnerSession } from "./peluqueria.session";
-import type { PeluqueriaSalon } from "./peluqueria.types";
 
 // Entrada al panel del dueño. El usuario y la contraseña los crea Logic Lab al
 // dar de alta la peluqueria; cada usuario ve solo las reservas de su local.
-export function PeluqueriaLoginPage({ salon, onLoggedIn }: { salon: Pick<PeluqueriaSalon, "name" | "logoUrl">; onLoggedIn: (session: OwnerSession) => void }) {
+export function PeluqueriaLoginPage({ onLoggedIn }: { onLoggedIn: (session: OwnerSession) => void }) {
   const [username, setUsername] = useState(loadRememberedUsername);
   const [rememberUsername, setRememberUsername] = useState(true);
   const [password, setPassword] = useState("");
@@ -33,7 +31,12 @@ export function PeluqueriaLoginPage({ salon, onLoggedIn }: { salon: Pick<Peluque
 
   return (
     <>
-      <SalonHeader salon={salon} />
+      {/* 18/12/2026: el ingreso muestra el logo de Logic Lab, animado (antes el icono de Reservas). */}
+      <div className="login-hero">
+        <div className="login-hero__ring">
+          <img className="login-hero__logo" src={`${import.meta.env.BASE_URL}logo-logiclab.png`} alt="Logic Lab" />
+        </div>
+      </div>
       <div className="peluqueria-page">
         <header className="peluqueria-header">
           <h1>

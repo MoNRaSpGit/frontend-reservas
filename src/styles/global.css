@@ -1340,3 +1340,15 @@ html[data-theme]:not([data-theme="dorado"]) .app-footer img { filter: brightness
 
 .cancel-dot { display: inline-block; margin-left: 8px; vertical-align: middle; }
 
+
+/* 18/12/2026: ingreso con el logo de Logic Lab animado: un aro de luz dorada que gira
+   alrededor, el logo que "respira" y un brillo suave. Sin movimiento si el celular lo pide. */
+.login-hero { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 26px 18px 4px; }
+.login-hero__ring { position: relative; display: grid; place-items: center; width: 112px; height: 112px; border-radius: 50%; }
+.login-hero__ring::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(241, 207, 132, 0) 0deg, #f1cf84 120deg, rgba(139, 92, 246, 0.9) 240deg, rgba(241, 207, 132, 0) 360deg); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); animation: login-hero-spin 5s linear infinite; }
+.login-hero__ring::after { content: ""; position: absolute; inset: 14px; border-radius: 50%; background: radial-gradient(circle, rgba(241, 207, 132, 0.22), transparent 70%); animation: login-hero-glow 3.2s ease-in-out infinite; }
+.login-hero__logo { position: relative; z-index: 1; width: 66px; height: auto; animation: login-hero-breathe 3.2s ease-in-out infinite; filter: drop-shadow(0 0 10px rgba(241, 207, 132, 0.45)); }
+@keyframes login-hero-spin { to { transform: rotate(360deg); } }
+@keyframes login-hero-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+@keyframes login-hero-glow { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .login-hero__ring::before, .login-hero__ring::after, .login-hero__logo { animation: none; } }

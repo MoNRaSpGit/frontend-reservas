@@ -23,8 +23,6 @@ type Route = { slug: string | null; admin: boolean; view: boolean };
 // El unico local con "Ir a administrador" sin login (para mostrar la app).
 const DEMO_SLUG = "demo";
 
-const LOGIN_HEADER = { name: "Reservas", logoUrl: null };
-
 function readRoute(): Route {
   const hash = window.location.hash.replace(/^#\/?/, "");
   if (hash === "") {
@@ -119,7 +117,7 @@ export function PeluqueriaApp() {
         </div>
       );
     }
-    return <PeluqueriaLoginPage salon={LOGIN_HEADER} onLoggedIn={handleLoggedIn} />;
+    return <PeluqueriaLoginPage onLoggedIn={handleLoggedIn} />;
   }
 
   if (salonState.status === "loading") {
@@ -153,7 +151,7 @@ export function PeluqueriaApp() {
     ) : (
       // El ingreso es SIEMPRE generico (01/12/2026): el logo y el nombre del
       // local aparecen recien con la sesion iniciada (y en su link de clientes).
-      <PeluqueriaLoginPage salon={LOGIN_HEADER} onLoggedIn={handleLoggedIn} />
+      <PeluqueriaLoginPage onLoggedIn={handleLoggedIn} />
     );
   }
 
