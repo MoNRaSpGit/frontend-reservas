@@ -1356,76 +1356,67 @@ html[data-theme]:not([data-theme="dorado"]) .app-footer img { filter: brightness
 .login-hero__logo--salon { width: 76px; height: 76px; border-radius: 20px; object-fit: cover; filter: none; box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.35); }
 .login-hero__name { font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }
 
-/* Cartel de instalar de Logic Lab (18/12/2026): oscuro con dorado y violeta,
-   como la pantalla de apertura. Abajo y centrado; en celular, a todo el ancho. */
+/* Cartel de instalar de Logic Lab (18/12/2026): chico y discreto, una sola
+   linea: ícono + "Instalar app" + botón. Abajo y centrado. */
 .ll-install {
   position: fixed;
   left: 50%;
-  bottom: max(20px, env(safe-area-inset-bottom));
+  bottom: max(16px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
-  width: min(620px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 16px 18px;
-  border-radius: 20px;
+  gap: 10px;
+  padding: 7px 8px 7px 10px;
+  border-radius: 999px;
   color: #f5f3ff;
-  background:
-    radial-gradient(360px 160px at 100% -20%, rgba(139, 92, 246, 0.38), transparent 70%),
-    #0c0b16;
-  border: 1px solid rgba(241, 207, 132, 0.45);
-  box-shadow: 0 14px 40px rgba(12, 11, 22, 0.55), 0 0 0 1px rgba(139, 92, 246, 0.18);
+  background: #0c0b16;
+  border: 1px solid rgba(241, 207, 132, 0.4);
+  box-shadow: 0 8px 24px rgba(12, 11, 22, 0.45);
   z-index: 50;
-  animation: ll-install-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: ll-install-in 0.35s ease-out both;
 }
 .ll-install__icon {
   flex: none;
-  width: 56px;
-  height: 56px;
-  border-radius: 14px;
-  box-shadow: 0 0 18px rgba(241, 207, 132, 0.35);
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
 }
-.ll-install__text {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  gap: 3px;
+.ll-install__title {
   font-size: 15px;
-  line-height: 1.35;
-  color: #cfc9e8;
-}
-.ll-install__text strong {
-  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
   color: #ffffff;
+  white-space: nowrap;
 }
-.ll-install__actions {
-  flex: none;
-  display: grid;
-  gap: 6px;
-  justify-items: stretch;
+.ll-install__title b {
+  color: #f1cf84;
 }
 .ll-install__btn {
-  min-height: 46px;
-  padding: 10px 26px;
+  flex: none;
+  min-height: 38px;
+  padding: 6px 18px;
   border: none;
-  border-radius: 12px;
+  border-radius: 999px;
   background: linear-gradient(135deg, #f7dc9b, #e8b94f);
   color: #1b1405;
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 4px 16px rgba(241, 207, 132, 0.35);
 }
 .ll-install__btn:hover {
   filter: brightness(1.06);
 }
 .ll-install__later {
-  min-height: 34px;
-  padding: 4px 10px;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
   border: none;
+  border-radius: 50%;
   background: transparent;
   color: #a79fc9;
-  font-size: 14px;
+  font-size: 15px;
   cursor: pointer;
 }
 .ll-install__later:hover {
@@ -1434,22 +1425,16 @@ html[data-theme]:not([data-theme="dorado"]) .app-footer img { filter: brightness
 @keyframes ll-install-in {
   from {
     opacity: 0;
-    transform: translate(-50%, 24px);
+    transform: translate(-50%, 14px);
   }
   to {
     opacity: 1;
     transform: translate(-50%, 0);
   }
 }
-@media (max-width: 560px) {
-  .ll-install {
-    flex-wrap: wrap;
-  }
-  .ll-install__actions {
-    width: 100%;
-    grid-auto-flow: column;
-    grid-auto-columns: 1fr;
-    align-items: center;
+@media (max-width: 380px) {
+  .ll-install__title {
+    white-space: normal;
   }
 }
 @media (prefers-reduced-motion: reduce) {

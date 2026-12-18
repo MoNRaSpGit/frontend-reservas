@@ -35,8 +35,6 @@ function wasDismissedRecently() {
 }
 
 type InstallPromptProps = {
-  // Como se nombra el equipo en el texto ("Instalá Logic Lab en tu equipo").
-  appLabel?: string;
   // Nombre del ícono en public/ (Mauro: icon-192.png; Reservas: icono-192.png).
   iconFile?: string;
   // false = sigue escuchando el aviso del navegador pero no se muestra (Reservas:
@@ -44,7 +42,7 @@ type InstallPromptProps = {
   enabled?: boolean;
 };
 
-export function InstallPrompt({ appLabel = "tu equipo", iconFile = "icon-192.png", enabled = true }: InstallPromptProps) {
+export function InstallPrompt({ iconFile = "icon-192.png", enabled = true }: InstallPromptProps) {
   const [installEvent, setInstallEvent] = useState<InstallEvent | null>(null);
   const [showIosHelp, setShowIosHelp] = useState(false);
   const [hidden, setHidden] = useState(() => isStandalone() || wasDismissedRecently());
@@ -89,27 +87,21 @@ export function InstallPrompt({ appLabel = "tu equipo", iconFile = "icon-192.png
 
   return (
     <aside className="ll-install" role="dialog" aria-label="Instalar la aplicación">
-      <img className="ll-install__icon" src={`${import.meta.env.BASE_URL}${iconFile}`} alt="" width="56" height="56" />
-      <div className="ll-install__text">
-        <strong>Instalá Logic Lab en {appLabel}</strong>
-        {installEvent ? (
-          <span>Queda como una app en tu pantalla de inicio: abre más rápido y sin el navegador.</span>
-        ) : (
-          <span>
-            Tocá <b>Compartir</b> <span aria-hidden="true">⬆️</span> y después <b>Agregar a inicio</b>.
-          </span>
-        )}
-      </div>
-      <div className="ll-install__actions">
-        {installEvent ? (
+      <img className="ll-install__icon" src={`${import.meta.env.BASE_URL}${iconFile}`} alt="" width="36" height="36" />
+      {installEvent ? (
+        <>
+          <strong className="ll-install__title">Instalar app</strong>
           <button type="button" className="ll-install__btn" onClick={() => void install()}>
             Instalar
           </button>
-        ) : null}
-        <button type="button" className="ll-install__later" onClick={dismiss}>
-          Ahora no
-        </button>
-      </div>
+        </>
+      ) : (
+        <span className="ll-install__title">
+          Tocá <b>Compartir</b> <span aria-hidden="true">⬆️</span> y <b>Agregar a inicio</b>
+        </span>
+      )}
+      <button type="button" className="ll-install__later" onClick={dismiss} aria-label="Ahora no">
+        ✕
+      </button>
     </aside>
-  );
-}
+  );}

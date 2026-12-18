@@ -14,5 +14,5 @@ export function OwnerInstallPrompt() {
     return () => window.removeEventListener("hashchange", update);
   }, []);
 
-  return <InstallPrompt appLabel="tu equipo" iconFile="icono-192.png" enabled={enabled} />;
+  return <InstallPrompt iconFile="icono-192.png" enabled={enabled} />;
 }
