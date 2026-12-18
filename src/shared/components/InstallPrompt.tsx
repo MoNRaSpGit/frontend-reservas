@@ -90,9 +90,8 @@ export function InstallPrompt({ iconFile = "icon-192.png", enabled = true }: Ins
       <img className="ll-install__icon" src={`${import.meta.env.BASE_URL}${iconFile}`} alt="" width="36" height="36" />
       {installEvent ? (
         <>
-          <strong className="ll-install__title">Instalar app</strong>
           <button type="button" className="ll-install__btn" onClick={() => void install()}>
-            Instalar
+            Instalar app
           </button>
         </>
       ) : (

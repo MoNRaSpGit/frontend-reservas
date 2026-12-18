@@ -1357,12 +1357,13 @@ html[data-theme]:not([data-theme="dorado"]) .app-footer img { filter: brightness
 .login-hero__name { font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }
 
 /* Cartel de instalar de Logic Lab (18/12/2026): chico y discreto, una sola
-   linea: ícono + "Instalar app" + botón. Abajo y centrado. */
+   linea: ícono + botón "Instalar app" + cruz. Arriba a la derecha (baja desde
+   arriba). --ll-install-top deja lugar si la pantalla tiene algo arriba a la
+   derecha (Mauro: el menu de usuario). */
 .ll-install {
   position: fixed;
-  left: 50%;
-  bottom: max(16px, env(safe-area-inset-bottom));
-  transform: translateX(-50%);
+  top: calc(var(--ll-install-top, 12px) + env(safe-area-inset-top));
+  right: 12px;
   max-width: calc(100vw - 24px);
   display: flex;
   align-items: center;
@@ -1425,11 +1426,11 @@ html[data-theme]:not([data-theme="dorado"]) .app-footer img { filter: brightness
 @keyframes ll-install-in {
   from {
     opacity: 0;
-    transform: translate(-50%, 14px);
+    transform: translateY(-16px);
   }
   to {
     opacity: 1;
-    transform: translate(-50%, 0);
+    transform: translateY(0);
   }
 }
 @media (max-width: 380px) {
