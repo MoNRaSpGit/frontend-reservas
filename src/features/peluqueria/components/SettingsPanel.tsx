@@ -124,19 +124,24 @@ export function SettingsPanel({ token, worker, onUnauthorized, onSalonChanged }:
 
   return (
     <div className="settings-panel">
-      <nav className="settings-sections" aria-label="Secciones de configuración">
-        {(
-          [
-            ["horarios", "Horarios"],
-            ["cerrado", "Cerrado"],
-            ["activaciones", "Activaciones"]
-          ] as Array<[SettingsSection, string]>
-        ).map(([id, label]) => (
-          <button key={id} type="button" className={section === id ? "admin-tab admin-tab-active" : "admin-tab"} onClick={() => setSection(id)}>
-            {label}
-          </button>
-        ))}
-      </nav>
+      {/* 19/12/2026 (pedido explicito): las 3 secciones de Configuracion son una SUB-pestaña: van mas abajo,
+          separadas de las pestañas principales y con otro estilo (control segmentado), para no confundirlas. */}
+      <div className="settings-subnav">
+        <span className="settings-subnav-label">Configuración</span>
+        <nav className="settings-sections" role="tablist" aria-label="Secciones de configuración">
+          {(
+            [
+              ["horarios", "Horarios"],
+              ["cerrado", "Cerrado"],
+              ["activaciones", "Activaciones"]
+            ] as Array<[SettingsSection, string]>
+          ).map(([id, label]) => (
+            <button key={id} type="button" role="tab" aria-selected={section === id} className={section === id ? "settings-section is-active" : "settings-section"} onClick={() => setSection(id)}>
+              {label}
+            </button>
+          ))}
+        </nav>
+      </div>
 
       {message ? <p className={`status-text ${message.kind === "error" ? "status-error" : "settings-ok"}`}>{message.text}</p> : null}
 
@@ -192,6 +197,8 @@ export function SettingsPanel({ token, worker, onUnauthorized, onSalonChanged }:
           );
         })}
       </ul>
+      {/* 19/12/2026: sumar trabajadores es una activacion con costo (Configuración > Activaciones). */}
+      {settings.extraWorkersEnabled ? (
       <form
         className="settings-add"
         onSubmit={(event) => {
@@ -205,6 +212,14 @@ export function SettingsPanel({ token, worker, onUnauthorized, onSalonChanged }:
           Agregar
         </button>
       </form>
+      ) : (
+        <p className="settings-hint">
+          ¿Querés sumar otro {worker}?{" "}
+          <button type="button" className="settings-link settings-link-inline" onClick={() => setSection("activaciones")}>
+            Activalo en Activaciones
+          </button>
+        </p>
+      )}
       <p className="settings-hint">Los {worker}s no se borran: desactivarlos los saca del link pero conserva el historial de reservas.</p>
 
       <h2 className="admin-section-title">Horario</h2>

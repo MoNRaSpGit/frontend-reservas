@@ -8,6 +8,26 @@ import type { PeluqueriaAdminSettings, PeluqueriaServiceItem } from "../peluquer
 //  - "Mis trabajos" (fotos), que tiene un costo extra por mes: antes de activarlo se avisa con cuidado.
 // Lo que tiene costo nos llega a nosotros en Movimientos con borde dorado (lo registra el servidor).
 const GALLERY_MONTHLY = 100;
+const WORKERS_MONTHLY = 100;
+type PaidFeature = "gallery" | "workers";
+const PAID: Record<PaidFeature, { title: string; monthly: number; onText: string; offText: string; okOn: string; okOff: string }> = {
+  gallery: {
+    title: "Mis trabajos",
+    monthly: GALLERY_MONTHLY,
+    onText: `Este servicio tiene un costo de $${GALLERY_MONTHLY} más por mes, que se suma a tu cuota. ¿Querés activarlo?`,
+    offText: `Tus clientes dejan de ver tus fotos y se deja de cobrar el extra de $${GALLERY_MONTHLY} por mes. Las fotos no se borran.`,
+    okOn: "Mis trabajos activado. Ya podés subir fotos.",
+    okOff: "Mis trabajos desactivado."
+  },
+  workers: {
+    title: "Más trabajadores",
+    monthly: WORKERS_MONTHLY,
+    onText: `Sumar trabajadores tiene un costo de $${WORKERS_MONTHLY} más por mes, que se suma a tu cuota. ¿Querés activarlo?`,
+    offText: `Ya no vas a poder sumar trabajadores nuevos y se deja de cobrar el extra de $${WORKERS_MONTHLY} por mes. Los que ya tenés siguen igual.`,
+    okOn: "Listo: ya podés sumar trabajadores en Horarios.",
+    okOff: "Más trabajadores desactivado."
+  }
+};
 
 type Props = {
   token: string;
@@ -24,7 +44,7 @@ export function ActivationsPanel({ token, settings, onSaved, onUnauthorized }: P
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [policyDraft, setPolicyDraft] = useState(settings.policyText ?? "");
-  const [askGallery, setAskGallery] = useState<null | "on" | "off">(null);
+  const [askPaid, setAskPaid] = useState<null | { feature: PaidFeature; turnOn: boolean }>(null);
   const [drafts, setDrafts] = useState<Draft[]>(() => toDrafts(settings.services ?? []));
   const [pricesDirty, setPricesDirty] = useState(false);
   const [newGroup, setNewGroup] = useState("");
@@ -82,6 +102,7 @@ export function ActivationsPanel({ token, settings, onSaved, onUnauthorized }: P
   }
 
   const galleryOn = Boolean(settings.galleryEnabled);
+  const workersOn = Boolean(settings.extraWorkersEnabled);
   const policyOn = Boolean(settings.policyEnabled);
   const pricesOn = settings.showPrices !== false;
 
@@ -186,23 +207,34 @@ export function ActivationsPanel({ token, settings, onSaved, onUnauthorized }: P
             <h3>Mis trabajos</h3>
             <p className="settings-hint">Una pestaña con fotos de tus trabajos para tus clientes. Costo extra: ${GALLERY_MONTHLY} por mes.</p>
           </div>
-          <button type="button" className={galleryOn ? "act-switch is-on" : "act-switch"} aria-pressed={galleryOn} disabled={busy !== null} onClick={() => setAskGallery(galleryOn ? "off" : "on")}>
+          <button type="button" className={galleryOn ? "act-switch is-on" : "act-switch"} aria-pressed={galleryOn} disabled={busy !== null} onClick={() => setAskPaid({ feature: "gallery", turnOn: !galleryOn })}>
             {galleryOn ? "Activado" : "Desactivado"}
           </button>
         </div>
       </section>
 
-      {askGallery ? (
-        <div className="modal-backdrop" role="presentation" onClick={() => setAskGallery(null)}>
-          <div className="modal-card" role="dialog" aria-modal="true" aria-labelledby="gallery-cost-title" onClick={(event) => event.stopPropagation()}>
-            <h2 id="gallery-cost-title">{askGallery === "on" ? "Activar Mis trabajos" : "Desactivar Mis trabajos"}</h2>
-            <p className="policy-text">
-              {askGallery === "on"
-                ? `Este servicio tiene un costo de $${GALLERY_MONTHLY} más por mes, que se suma a tu cuota. ¿Querés activarlo?`
-                : `Tus clientes dejan de ver tus fotos y se deja de cobrar el extra de $${GALLERY_MONTHLY} por mes. Las fotos no se borran.`}
-            </p>
+      {/* Más trabajadores (con costo) */}
+      <section className={workersOn ? "act-card act-card-paid is-on" : "act-card act-card-paid"}>
+        <div className="act-head">
+          <div>
+            <h3>Más trabajadores</h3>
+            <p className="settings-hint">Sumar otro trabajador para que tus clientes elijan con quién reservar. Costo extra: ${WORKERS_MONTHLY} por mes.</p>
+          </div>
+          <button type="button" className={workersOn ? "act-switch is-on" : "act-switch"} aria-pressed={workersOn} disabled={busy !== null} onClick={() => setAskPaid({ feature: "workers", turnOn: !workersOn })}>
+            {workersOn ? "Activado" : "Desactivado"}
+          </button>
+        </div>
+      </section>
+
+      {askPaid ? (
+        <div className="modal-backdrop" role="presentation" onClick={() => setAskPaid(null)}>
+          <div className="modal-card" role="dialog" aria-modal="true" aria-labelledby="paid-title" onClick={(event) => event.stopPropagation()}>
+            <h2 id="paid-title">
+              {askPaid.turnOn ? "Activar" : "Desactivar"} {PAID[askPaid.feature].title}
+            </h2>
+            <p className="policy-text">{askPaid.turnOn ? PAID[askPaid.feature].onText : PAID[askPaid.feature].offText}</p>
             <div className="modal-actions">
-              <button type="button" className="ghost-button" onClick={() => setAskGallery(null)}>
+              <button type="button" className="ghost-button" onClick={() => setAskPaid(null)}>
                 Ahora no
               </button>
               <button
@@ -210,12 +242,13 @@ export function ActivationsPanel({ token, settings, onSaved, onUnauthorized }: P
                 className="primary-button"
                 disabled={busy !== null}
                 onClick={() => {
-                  const turnOn = askGallery === "on";
-                  setAskGallery(null);
-                  void run("galeria", () => saveActivations(token, { galleryEnabled: turnOn }), turnOn ? "Mis trabajos activado. Ya podés subir fotos." : "Mis trabajos desactivado.");
+                  const { feature, turnOn } = askPaid;
+                  setAskPaid(null);
+                  const changes = feature === "gallery" ? { galleryEnabled: turnOn } : { extraWorkersEnabled: turnOn };
+                  void run(feature, () => saveActivations(token, changes), turnOn ? PAID[feature].okOn : PAID[feature].okOff);
                 }}
               >
-                {askGallery === "on" ? "Acepto, activar" : "Desactivar"}
+                {askPaid.turnOn ? "Acepto, activar" : "Desactivar"}
               </button>
             </div>
           </div>

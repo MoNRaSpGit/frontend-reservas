@@ -67,6 +67,8 @@ export type PeluqueriaAdminSettings = {
   closedDates?: string[];
   // Activaciones (19/12/2026): cartel de condiciones, precios visibles y lista de precios completa.
   policyEnabled?: boolean;
+  // Sumar trabajadores: activacion con costo (19/12/2026).
+  extraWorkersEnabled?: boolean;
   policyText?: string;
   showPrices?: boolean;
   services?: PeluqueriaServiceItem[];

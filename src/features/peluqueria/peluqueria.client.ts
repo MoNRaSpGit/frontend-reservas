@@ -207,7 +207,7 @@ export async function setClosedDay(token: string, date: string, closed: boolean)
 }
 
 // Activaciones (19/12/2026): se manda solo lo que cambia.
-export function saveActivations(token: string, changes: { galleryEnabled?: boolean; policyEnabled?: boolean; policyText?: string; showPrices?: boolean }) {
+export function saveActivations(token: string, changes: { extraWorkersEnabled?: boolean; galleryEnabled?: boolean; policyEnabled?: boolean; policyText?: string; showPrices?: boolean }) {
   return adminRequest(token, "/admin/activations", "PUT", changes, "No se pudo guardar.");
 }
 

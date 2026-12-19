@@ -1500,3 +1500,12 @@ html[data-theme]:not([data-theme="dorado"]) .app-footer img { filter: brightness
 .act-row input.act-price { flex: 0 0 90px; text-align: right; }
 .act-card-paid { border-color: #d4a017; }
 .act-card-paid.is-on { box-shadow: 0 0 0 1px rgba(212, 160, 23, 0.45); }
+
+/* Sub-pestañas de Configuracion (19/12/2026): mas abajo, separadas de las pestañas principales y con
+   otro estilo (control segmentado chico), para que se lea que son DE Configuracion. */
+.settings-subnav { display: grid; gap: 8px; margin: 18px 0 6px; padding-top: 16px; border-top: 1px solid var(--color-border); }
+.settings-subnav-label { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-muted); }
+.settings-sections { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0; padding: 4px; border-radius: 14px; border: 1px solid var(--color-border); background: rgba(255, 255, 255, 0.04); }
+.settings-section { height: 38px; border: 0; border-radius: 10px; background: transparent; color: var(--color-muted); font-size: 13px; font-weight: 700; cursor: pointer; }
+.settings-section.is-active { background: var(--color-surface); color: var(--color-text); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
+.settings-link-inline { display: inline; padding: 0; }
