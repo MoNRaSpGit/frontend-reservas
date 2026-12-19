@@ -1,26 +1,37 @@
 import type { PeluqueriaServiceItem } from "../peluqueria.types";
 import { formatServicePrice } from "./ServicePicker";
 
-export type ClientTab = "reservar" | "precios";
+export type ClientTab = "reservar" | "precios" | "trabajos";
 
 // Pestañas de la pagina de la clienta (04/12/2026, pedido para Lalita):
 // "Reservar" (lo de siempre) y "Precios" con un $ bien visible, para que la
 // gente los vea. Solo aparecen si el local tiene servicios con precio.
-export function ClientTabs({ tab, onChange }: { tab: ClientTab; onChange: (tab: ClientTab) => void }) {
+export function ClientTabs({ tab, onChange, showPrices = true, showWork = false }: { tab: ClientTab; onChange: (tab: ClientTab) => void; showPrices?: boolean; showWork?: boolean }) {
+  const count = 1 + (showPrices ? 1 : 0) + (showWork ? 1 : 0);
   return (
-    <div className="client-tabs" role="tablist" aria-label="Secciones">
+    <div className={count === 3 ? "client-tabs client-tabs-3" : "client-tabs"} role="tablist" aria-label="Secciones">
       <button type="button" role="tab" aria-selected={tab === "reservar"} className={tab === "reservar" ? "client-tab client-tab-active" : "client-tab"} onClick={() => onChange("reservar")}>
         <span className="client-tab-icon" aria-hidden="true">
           📅
         </span>
         Reservar
       </button>
+      {showPrices ? (
       <button type="button" role="tab" aria-selected={tab === "precios"} className={tab === "precios" ? "client-tab client-tab-active" : "client-tab"} onClick={() => onChange("precios")}>
         <span className="client-tab-icon client-tab-money" aria-hidden="true">
           $
         </span>
         Precios
       </button>
+      ) : null}
+      {showWork ? (
+        <button type="button" role="tab" aria-selected={tab === "trabajos"} className={tab === "trabajos" ? "client-tab client-tab-active" : "client-tab"} onClick={() => onChange("trabajos")}>
+          <span className="client-tab-icon" aria-hidden="true">
+            📷
+          </span>
+          Mis trabajos
+        </button>
+      ) : null}
     </div>
   );
 }

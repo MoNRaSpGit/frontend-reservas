@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { GalleryAdmin } from "./components/GalleryTab";
 import { OptionalSlotsCard } from "./components/OptionalSlotsCard";
 import { AddTurnModal } from "./components/AddTurnModal";
 import { CancelTurnModal } from "./components/CancelTurnModal";
@@ -62,7 +63,7 @@ export function PeluqueriaAdminPage({ salon, session, onLogout, onThemeChange }:
   }
   const [reservations, setReservations] = useState<PeluqueriaReservation[] | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [tab, setTab] = useState<"reservas" | "panel" | "link" | "config">("reservas");
+  const [tab, setTab] = useState<"reservas" | "panel" | "link" | "config" | "trabajos">("reservas");
   // "Nuevo" se calcula contra lo ultimo visto ANTES de esta visita: durante la
   // visita sigue resaltado y la proxima vez que entre ya no aparece.
   const [lastSeenId] = useState(() => readLastSeen(salon.slug));
@@ -155,8 +156,8 @@ export function PeluqueriaAdminPage({ salon, session, onLogout, onThemeChange }:
             </div>
           ) : (
             <div>
-              <h1>{tab === "config" ? "Configuración" : tab === "panel" ? "Panel de control" : "Link para clientes"}</h1>
-              <p>{tab === "config" ? `Tus ${workerWord(salon.name)}s y tu horario.` : tab === "panel" ? "Cómo viene tu trabajo." : "Lo que le mandás a tus clientes."}</p>
+              <h1>{tab === "config" ? "Configuración" : tab === "panel" ? "Panel de control" : tab === "trabajos" ? "Mis trabajos" : "Link para clientes"}</h1>
+              <p>{tab === "config" ? `Tus ${workerWord(salon.name)}s y tu horario.` : tab === "panel" ? "Cómo viene tu trabajo." : tab === "trabajos" ? "Las fotos que ven tus clientes." : "Lo que le mandás a tus clientes."}</p>
             </div>
           )}
           <div className="admin-header-actions">
@@ -176,6 +177,11 @@ export function PeluqueriaAdminPage({ salon, session, onLogout, onThemeChange }:
           <button type="button" className={tab === "panel" ? "admin-tab admin-tab-active" : "admin-tab"} onClick={() => setTab("panel")}>
             Panel de control
           </button>
+          {salon.galleryEnabled ? (
+            <button type="button" className={tab === "trabajos" ? "admin-tab admin-tab-active" : "admin-tab"} onClick={() => setTab("trabajos")}>
+              Mis trabajos
+            </button>
+          ) : null}
           <button type="button" className={tab === "link" ? "admin-tab admin-tab-active" : "admin-tab"} onClick={() => setTab("link")}>
             Link
           </button>
@@ -193,6 +199,8 @@ export function PeluqueriaAdminPage({ salon, session, onLogout, onThemeChange }:
             <p className="status-text">{errorMessage ?? "Cargando..."}</p>
           )
         ) : null}
+
+        {tab === "trabajos" ? <GalleryAdmin token={session.token} onUnauthorized={onLogout} /> : null}
 
         {tab === "link" ? <ShareLinkCard token={session.token} slug={salon.slug} salonName={salon.name} /> : null}
 

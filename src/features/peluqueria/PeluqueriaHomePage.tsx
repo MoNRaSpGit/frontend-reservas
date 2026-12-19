@@ -4,6 +4,7 @@ import { PeluqueroPicker } from "./components/PeluqueroPicker";
 import { createReservation, fetchBusySlots, PeluqueriaSlotTakenError, recordCalendarView, recordPricesView, recordVisit } from "./peluqueria.client";
 import { CalendarPicker } from "./components/CalendarPicker";
 import { addMyTurn, MyTurns } from "./components/MyTurns";
+import { GalleryView } from "./components/GalleryTab";
 import { ClientTabs, hasPrices, PricesList, type ClientTab } from "./components/PricesTab";
 import { saveRememberedClient } from "./peluqueria.session";
 import { addDaysKey, buildSlotsForWeekday, buildUpcomingSalonDays, formatDateKey, isSlotInThePast, salonDayFromKey, STRIP_DAYS, workerWord } from "./peluqueria.shared";
@@ -141,7 +142,10 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
 
   // Pestañas Reservar / Precios (04/12/2026): solo si el local tiene precios.
   const [tab, setTab] = useState<ClientTab>("reservar");
-  const showTabs = hasPrices(services);
+  const gallery = salon.gallery ?? [];
+  const showPrices = hasPrices(services);
+  const showWork = gallery.length > 0;
+  const showTabs = showPrices || showWork;
   function changeTab(next: ClientTab) {
     if (next === tab) return;
     setTab(next);
@@ -149,11 +153,20 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
     window.scrollTo({ top: 0 });
   }
 
-  if (showTabs && tab === "precios") {
+  if (showPrices && tab === "precios") {
     return (
       <div className="peluqueria-page">
-        <ClientTabs tab={tab} onChange={changeTab} />
+        <ClientTabs tab={tab} onChange={changeTab} showPrices={showPrices} showWork={showWork} />
         <PricesList services={services} onBook={() => changeTab("reservar")} />
+      </div>
+    );
+  }
+
+  if (showWork && tab === "trabajos") {
+    return (
+      <div className="peluqueria-page">
+        <ClientTabs tab={tab} onChange={changeTab} showPrices={showPrices} showWork={showWork} />
+        <GalleryView photos={gallery} onBook={() => changeTab("reservar")} />
       </div>
     );
   }
@@ -189,7 +202,7 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
         </div>
       ) : null}
 
-      {showTabs ? <ClientTabs tab={tab} onChange={changeTab} /> : null}
+      {showTabs ? <ClientTabs tab={tab} onChange={changeTab} showPrices={showPrices} showWork={showWork} /> : null}
 
       <header className="peluqueria-header">
         <h1>
@@ -294,6 +307,7 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
           barberName={selectedBarber.name}
           services={services}
           serviceVersion={serviceVersion}
+          policy={salon.policy ?? null}
           isSubmitting={isSubmitting}
           errorMessage={bookingError}
           onCancel={() => setBookingSlot(null)}

@@ -205,3 +205,12 @@ export function saveTheme(token: string, theme: string) {
 export function updateBarber(token: string, id: number, changes: { name?: string; active?: boolean }) {
   return adminRequest(token, `/admin/barbers/${id}`, "PATCH", changes, "No se pudo guardar el cambio.");
 }
+
+// "Mis trabajos" (18/12/2026): la foto ya viene achicada (data URI JPEG).
+export function addGalleryPhoto(token: string, dataUri: string) {
+  return adminRequest(token, "/admin/gallery", "POST", { dataUri }, "No se pudo subir la foto.");
+}
+
+export function deleteGalleryPhoto(token: string, photoId: string) {
+  return adminRequest(token, `/admin/gallery/${encodeURIComponent(photoId)}`, "DELETE", undefined, "No se pudo borrar la foto.");
+}

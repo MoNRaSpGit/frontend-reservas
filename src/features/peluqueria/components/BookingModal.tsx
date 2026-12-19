@@ -10,6 +10,8 @@ type BookingModalProps = {
   services?: PeluqueriaServiceItem[];
   // 1 = completa (tipos, precios, total); 2 = simple (Manos / Pies / Manos y pies).
   serviceVersion?: 1 | 2;
+  // Cartel de condiciones (ej. cancelaciones): hay que tocar "Aceptar" antes de reservar.
+  policy?: string | null;
   isSubmitting: boolean;
   errorMessage: string | null;
   onCancel: () => void;
@@ -29,7 +31,13 @@ function isValidPhone(value: string) {
   return /^09\d{7}$/.test(phoneDigits(value));
 }
 
-export function BookingModal({ dateLabel, time, barberName, services = [], serviceVersion = 1, isSubmitting, errorMessage, onCancel, onConfirm }: BookingModalProps) {
+export function BookingModal({ dateLabel, time, barberName, services = [], serviceVersion = 1, policy = null, isSubmitting, errorMessage, onCancel, onConfirm: confirmBooking }: BookingModalProps) {
+  // Con cartel de condiciones: primero se muestra y recien al "Aceptar" se reserva.
+  const [pending, setPending] = useState<Parameters<BookingModalProps["onConfirm"]> | null>(null);
+  const onConfirm: BookingModalProps["onConfirm"] = (...args) => {
+    if (policy) setPending(args);
+    else confirmBooking(...args);
+  };
   // Si este celular ya reservo antes, se le pregunta "¿sos vos?" en vez de
   // pedirle todo de nuevo. "No soy yo" borra lo recordado y muestra el formulario.
   const [remembered, setRemembered] = useState(loadRememberedClient);
@@ -56,6 +64,26 @@ export function BookingModal({ dateLabel, time, barberName, services = [], servi
   function handleNotMe() {
     clearRememberedClient();
     setRemembered(null);
+  }
+
+  if (policy && pending) {
+    return (
+      <div className="modal-backdrop" role="presentation">
+        <div className="modal-card" role="dialog" aria-modal="true" aria-labelledby="policy-modal-title">
+          <h2 id="policy-modal-title">Antes de reservar</h2>
+          <p className="policy-text">{policy}</p>
+          {errorMessage ? <p className="modal-error">{errorMessage}</p> : null}
+          <div className="modal-actions">
+            <button type="button" className="ghost-button" onClick={() => setPending(null)} disabled={isSubmitting}>
+              Volver
+            </button>
+            <button type="button" className="primary-button" disabled={isSubmitting} onClick={() => confirmBooking(...pending)}>
+              {isSubmitting ? "Reservando…" : "Aceptar"}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (

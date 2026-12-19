@@ -26,6 +26,10 @@ export type PeluqueriaSalon = {
   services?: PeluqueriaServiceItem[];
   // Estilo de colores que eligio el dueño (03/12/2026).
   theme?: string;
+  // "Mis trabajos" y cartel de condiciones (18/12/2026).
+  galleryEnabled?: boolean;
+  gallery?: string[];
+  policy?: string | null;
 };
 
 export type PeluqueriaReservation = {
@@ -58,4 +62,6 @@ export type PeluqueriaAdminSettings = {
   schedule: PeluqueriaSchedule;
   barbers: Array<{ id: number; name: string; active: boolean }>;
   theme?: string;
+  galleryEnabled?: boolean;
+  gallery: Array<{ id: string; url: string }>;
 };
