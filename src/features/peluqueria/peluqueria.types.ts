@@ -65,6 +65,11 @@ export type PeluqueriaAdminSettings = {
   schedule: PeluqueriaSchedule;
   // Dias que el local no trabaja, de hoy en adelante (19/12/2026).
   closedDates?: string[];
+  // Activaciones (19/12/2026): cartel de condiciones, precios visibles y lista de precios completa.
+  policyEnabled?: boolean;
+  policyText?: string;
+  showPrices?: boolean;
+  services?: PeluqueriaServiceItem[];
   barbers: Array<{ id: number; name: string; active: boolean }>;
   theme?: string;
   galleryEnabled?: boolean;

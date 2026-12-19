@@ -8,6 +8,7 @@ import {
 } from "../peluqueria.client";
 import type { PeluqueriaAdminSettings, PeluqueriaSchedule } from "../peluqueria.types";
 import { ClosedDaysCard } from "./ClosedDaysCard";
+import { ActivationsPanel } from "./ActivationsPanel";
 
 // Lunes primero (como se lee una semana); la clave es el dia JS (0 = domingo).
 const WEEK: Array<{ key: string; label: string }> = [
@@ -25,7 +26,12 @@ const SLOT_OPTIONS = [15, 20, 30, 45, 60, 90, 120];
 // Configuracion del dueño: peluqueros (alta, nombre, activar/desactivar; no
 // se borran para no perder el historial) y horario semanal con turnos de
 // duracion elegible y hasta 2 tramos por dia (ej. 9-13 y 15-19).
-export function SettingsPanel({ token, worker, onUnauthorized }: { token: string; worker: "barbero" | "peluquero" | "manicurista"; onUnauthorized: () => void }) {
+// 19/12/2026 (pedido explicito): Configuracion separada en 3 pestañas: Horarios, Cerrado (dias que no
+// trabaja) y Activaciones (cartel de condiciones, precios y Mis trabajos).
+type SettingsSection = "horarios" | "cerrado" | "activaciones";
+
+export function SettingsPanel({ token, worker, onUnauthorized, onSalonChanged }: { token: string; worker: "barbero" | "peluquero" | "manicurista"; onUnauthorized: () => void; onSalonChanged?: () => void }) {
+  const [section, setSection] = useState<SettingsSection>("horarios");
   const Worker = worker.charAt(0).toUpperCase() + worker.slice(1);
   const [settings, setSettings] = useState<PeluqueriaAdminSettings | null>(null);
   const [schedule, setSchedule] = useState<PeluqueriaSchedule | null>(null);
@@ -118,8 +124,24 @@ export function SettingsPanel({ token, worker, onUnauthorized }: { token: string
 
   return (
     <div className="settings-panel">
+      <nav className="settings-sections" aria-label="Secciones de configuración">
+        {(
+          [
+            ["horarios", "Horarios"],
+            ["cerrado", "Cerrado"],
+            ["activaciones", "Activaciones"]
+          ] as Array<[SettingsSection, string]>
+        ).map(([id, label]) => (
+          <button key={id} type="button" className={section === id ? "admin-tab admin-tab-active" : "admin-tab"} onClick={() => setSection(id)}>
+            {label}
+          </button>
+        ))}
+      </nav>
+
       {message ? <p className={`status-text ${message.kind === "error" ? "status-error" : "settings-ok"}`}>{message.text}</p> : null}
 
+      {section === "horarios" ? (
+        <>
       <h2 className="admin-section-title">{Worker}s</h2>
       <ul className="settings-barbers">
         {settings.barbers.map((barber) => {
@@ -250,15 +272,33 @@ export function SettingsPanel({ token, worker, onUnauthorized }: { token: string
         Guardar horario
       </button>
       <p className="settings-hint">Los turnos que ya están reservados no se tocan, aunque cambies el horario.</p>
+        </>
+      ) : null}
 
-      <h2 className="admin-section-title">Días que no trabajo</h2>
-      <ClosedDaysCard
-        token={token}
-        schedule={settings.schedule}
-        closedDates={settings.closedDates ?? []}
-        onChange={(closedDates) => setSettings((current) => (current ? { ...current, closedDates } : current))}
-        onUnauthorized={onUnauthorized}
-      />
+      {section === "cerrado" ? (
+        <>
+          <h2 className="admin-section-title">Días que no trabajo</h2>
+          <ClosedDaysCard
+            token={token}
+            schedule={settings.schedule}
+            closedDates={settings.closedDates ?? []}
+            onChange={(closedDates) => setSettings((current) => (current ? { ...current, closedDates } : current))}
+            onUnauthorized={onUnauthorized}
+          />
+        </>
+      ) : null}
+
+      {section === "activaciones" ? (
+        <ActivationsPanel
+          token={token}
+          settings={settings}
+          onSaved={(next) => {
+            setSettings(next);
+            onSalonChanged?.();
+          }}
+          onUnauthorized={onUnauthorized}
+        />
+      ) : null}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { API_BASE_URL } from "../../shared/config/api";
-import type { PeluqueriaAdminSettings, PeluqueriaBusySlot, PeluqueriaOwner, PeluqueriaReservation, PeluqueriaSalon, PeluqueriaSchedule } from "./peluqueria.types";
+import type { PeluqueriaAdminSettings, PeluqueriaBusySlot, PeluqueriaOwner, PeluqueriaReservation, PeluqueriaSalon, PeluqueriaSchedule, PeluqueriaServiceItem } from "./peluqueria.types";
 
 export class PeluqueriaSlotTakenError extends Error {}
 // El turno ya no existe (lo cancelo el local) -- 04/12/2026.
@@ -204,6 +204,15 @@ export async function setClosedDay(token: string, date: string, closed: boolean)
   if (response.status === 401) throw new PeluqueriaUnauthorizedError("Sesión vencida");
   if (!response.ok) throw new Error(await readMessage(response, "No se pudo guardar el día."));
   return readJson<{ closedDates: string[]; reservationsThatDay: number }>(response);
+}
+
+// Activaciones (19/12/2026): se manda solo lo que cambia.
+export function saveActivations(token: string, changes: { galleryEnabled?: boolean; policyEnabled?: boolean; policyText?: string; showPrices?: boolean }) {
+  return adminRequest(token, "/admin/activations", "PUT", changes, "No se pudo guardar.");
+}
+
+export function saveServices(token: string, services: PeluqueriaServiceItem[]) {
+  return adminRequest(token, "/admin/services", "PUT", { services }, "No se pudo guardar la lista de precios.");
 }
 
 export function addBarber(token: string, name: string) {

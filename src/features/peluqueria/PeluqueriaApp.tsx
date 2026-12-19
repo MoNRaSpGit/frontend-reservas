@@ -147,7 +147,18 @@ export function PeluqueriaApp() {
   if (route.admin) {
     const isOwnerOfThisSalon = session && session.user.salonSlug === salon.slug;
     return isOwnerOfThisSalon ? (
-      <PeluqueriaAdminPage salon={salon} session={session} onLogout={handleLogout} onThemeChange={handleThemeChange} />
+      <PeluqueriaAdminPage
+        salon={salon}
+        session={session}
+        onLogout={handleLogout}
+        onThemeChange={handleThemeChange}
+        onSalonRefresh={() => {
+          // Activaciones (19/12/2026): el local cambio (Mis trabajos, cartel, precios); se vuelve a leer sin tapar la pantalla.
+          void fetchSalon(salon.slug)
+            .then((fresh) => setSalonState({ status: "ready", salon: fresh }))
+            .catch(() => undefined);
+        }}
+      />
     ) : (
       // 18/12/2026 (pedido del usuario): el ingreso por el link PROPIO del local
       // (#/<local>/admin) lleva el logo del local; solo la entrada generica (la raiz)

@@ -41,7 +41,7 @@ function keepNextPerBarber(items: PeluqueriaReservation[]): PeluqueriaReservatio
   return [...next.values()];
 }
 
-export function PeluqueriaAdminPage({ salon, session, onLogout, onThemeChange }: { salon: PeluqueriaSalon; session: OwnerSession; onLogout: () => void; onThemeChange: (theme: SalonTheme) => void }) {
+export function PeluqueriaAdminPage({ salon, session, onLogout, onThemeChange, onSalonRefresh }: { salon: PeluqueriaSalon; session: OwnerSession; onLogout: () => void; onThemeChange: (theme: SalonTheme) => void; onSalonRefresh?: () => void }) {
   const [showThemes, setShowThemes] = useState(false);
   const [themeSaving, setThemeSaving] = useState(false);
   const [themeError, setThemeError] = useState<string | null>(null);
@@ -157,7 +157,7 @@ export function PeluqueriaAdminPage({ salon, session, onLogout, onThemeChange }:
           ) : (
             <div>
               <h1>{tab === "config" ? "Configuración" : tab === "panel" ? "Panel de control" : tab === "trabajos" ? "Mis trabajos" : "Link para clientes"}</h1>
-              <p>{tab === "config" ? `Tus ${workerWord(salon.name)}s y tu horario.` : tab === "panel" ? "Cómo viene tu trabajo." : tab === "trabajos" ? "Las fotos que ven tus clientes." : "Lo que le mandás a tus clientes."}</p>
+              <p>{tab === "config" ? `Horarios, días cerrados y activaciones.` : tab === "panel" ? "Cómo viene tu trabajo." : tab === "trabajos" ? "Las fotos que ven tus clientes." : "Lo que le mandás a tus clientes."}</p>
             </div>
           )}
           <div className="admin-header-actions">
@@ -204,7 +204,7 @@ export function PeluqueriaAdminPage({ salon, session, onLogout, onThemeChange }:
 
         {tab === "link" ? <ShareLinkCard token={session.token} slug={salon.slug} salonName={salon.name} /> : null}
 
-        {tab === "config" ? <SettingsPanel token={session.token} worker={workerWord(salon.name)} onUnauthorized={onLogout} /> : null}
+        {tab === "config" ? <SettingsPanel token={session.token} worker={workerWord(salon.name)} onUnauthorized={onLogout} onSalonChanged={onSalonRefresh} /> : null}
 
         {tab === "reservas" && reservations ? (
           <button

@@ -1483,3 +1483,20 @@ html[data-theme]:not([data-theme="dorado"]) .app-footer img { filter: brightness
 .closed-days-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .closed-days-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); text-transform: none; }
 .closed-days-warn { color: #b45309; font-weight: 700; }
+
+/* Configuracion en pestañas + Activaciones (19/12/2026). */
+.settings-sections { display: flex; gap: 8px; margin: 0 0 6px; }
+.activations { display: grid; gap: 14px; }
+.act-card { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-surface); }
+.act-card h3 { margin: 0; font-size: 17px; }
+.act-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.act-switch { flex: none; min-width: 112px; height: 40px; border-radius: 999px; border: 1px solid var(--color-border); background: transparent; color: var(--color-muted); font-size: 13px; font-weight: 800; cursor: pointer; }
+.act-switch.is-on { background: #16a34a; border-color: #16a34a; color: #fff; }
+.act-switch:disabled { opacity: 0.5; cursor: default; }
+.act-text { width: 100%; box-sizing: border-box; min-height: 80px; border-radius: 12px; border: 1px solid var(--color-border); background: transparent; color: var(--color-text); padding: 10px 12px; font: inherit; font-size: 14px; resize: vertical; }
+.act-group { display: grid; gap: 6px; }
+.act-row { display: flex; gap: 8px; align-items: center; }
+.act-row input { flex: 1; min-width: 0; height: 40px; border-radius: 10px; border: 1px solid var(--color-border); background: transparent; color: var(--color-text); padding: 0 10px; font-size: 14px; }
+.act-row input.act-price { flex: 0 0 90px; text-align: right; }
+.act-card-paid { border-color: #d4a017; }
+.act-card-paid.is-on { box-shadow: 0 0 0 1px rgba(212, 160, 23, 0.45); }
