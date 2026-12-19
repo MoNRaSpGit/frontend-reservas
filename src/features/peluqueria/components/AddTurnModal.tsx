@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { createOwnerReservation, PeluqueriaSlotTakenError, PeluqueriaUnauthorizedError } from "../peluqueria.client";
-import { buildSlotsForWeekday, buildUpcomingSalonDays, isSlotInThePast, workerWord } from "../peluqueria.shared";
+import { buildUpcomingSalonDays, slotsForDate, isSlotInThePast, workerWord } from "../peluqueria.shared";
 import type { PeluqueriaReservation, PeluqueriaSalon } from "../peluqueria.types";
 
 type AddTurnModalProps = {
@@ -31,7 +31,7 @@ export function AddTurnModal({ salon, token, reservations, onClose, onSaved, onR
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const day = days.find((item) => item.dateKey === dateKey);
-  const slots = day ? buildSlotsForWeekday(salon.schedule, day.weekday) : [];
+  const slots = day ? slotsForDate(salon.schedule, day.dateKey) : [];
   const takenBy = new Map(
     reservations.filter((item) => item.barberId === barberId && item.date === dateKey).map((item) => [item.time, item.clientName])
   );

@@ -7,7 +7,7 @@ import { addMyTurn, MyTurns } from "./components/MyTurns";
 import { GalleryView } from "./components/GalleryTab";
 import { ClientTabs, hasPrices, PricesList, type ClientTab } from "./components/PricesTab";
 import { saveRememberedClient } from "./peluqueria.session";
-import { addDaysKey, buildSlotsForWeekday, buildUpcomingSalonDays, formatDateKey, isSlotInThePast, salonDayFromKey, STRIP_DAYS, workerWord } from "./peluqueria.shared";
+import { addDaysKey, buildUpcomingSalonDays, slotsForDate, formatDateKey, isSlotInThePast, salonDayFromKey, STRIP_DAYS, workerWord } from "./peluqueria.shared";
 import type { PeluqueriaBarber, PeluqueriaSalon } from "./peluqueria.types";
 
 export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
@@ -96,7 +96,7 @@ export function PeluqueriaHomePage({ salon }: { salon: PeluqueriaSalon }) {
   }, [salon.slug, selectedBarber, firstDateKey, lastDateKey, confirmedMessage]);
 
   const selectedDay = salonDays.find((day) => day.dateKey === selectedDateKey) ?? (selectedDateKey ? salonDayFromKey(selectedDateKey) : undefined);
-  const daySlots = useMemo(() => (selectedDay ? buildSlotsForWeekday(salon.schedule, selectedDay.weekday) : []), [salon.schedule, selectedDay]);
+  const daySlots = useMemo(() => (selectedDay ? slotsForDate(salon.schedule, selectedDay.dateKey) : []), [salon.schedule, selectedDay]);
 
   function handleOpenBooking(time: string) {
     setBookingError(null);

@@ -7,6 +7,7 @@ import {
   updateBarber
 } from "../peluqueria.client";
 import type { PeluqueriaAdminSettings, PeluqueriaSchedule } from "../peluqueria.types";
+import { ClosedDaysCard } from "./ClosedDaysCard";
 
 // Lunes primero (como se lee una semana); la clave es el dia JS (0 = domingo).
 const WEEK: Array<{ key: string; label: string }> = [
@@ -249,6 +250,15 @@ export function SettingsPanel({ token, worker, onUnauthorized }: { token: string
         Guardar horario
       </button>
       <p className="settings-hint">Los turnos que ya están reservados no se tocan, aunque cambies el horario.</p>
+
+      <h2 className="admin-section-title">Días que no trabajo</h2>
+      <ClosedDaysCard
+        token={token}
+        schedule={settings.schedule}
+        closedDates={settings.closedDates ?? []}
+        onChange={(closedDates) => setSettings((current) => (current ? { ...current, closedDates } : current))}
+        onUnauthorized={onUnauthorized}
+      />
     </div>
   );
 }

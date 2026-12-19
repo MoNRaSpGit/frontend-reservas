@@ -63,6 +63,14 @@ export type SalonDay = {
   monthLabel: string;
 };
 
+// Turnos de una FECHA (19/12/2026): los del dia de la semana, salvo que el local haya marcado esa
+// fecha como dia que no trabaja (schedule.closedDates) -> ninguno.
+export function slotsForDate(schedule: PeluqueriaSchedule, dateKey: string): string[] {
+  if (schedule.closedDates?.includes(dateKey)) return [];
+  const [year, month, day] = dateKey.split("-").map(Number);
+  return buildSlotsForWeekday(schedule, new Date(year, month - 1, day).getDay());
+}
+
 // Arma los proximos DAYS_AHEAD dias abiertos a partir de hoy (los dias sin
 // tramos en el horario no se ofrecen).
 export function buildUpcomingSalonDays(schedule: PeluqueriaSchedule, from: Date = new Date()): SalonDay[] {
@@ -76,7 +84,7 @@ export function buildUpcomingSalonDays(schedule: PeluqueriaSchedule, from: Date 
   // las demas fechas se eligen en el calendario ("Ver más fechas").
   const limit = Math.min(schedule.maxDays ?? 60, schedule.maxDays ? STRIP_DAYS : 60);
   for (let guard = 0; days.length < DAYS_AHEAD && guard < Math.min(60, limit); guard++) {
-    if (buildSlotsForWeekday(schedule, cursor.getDay()).length > 0) {
+    if (slotsForDate(schedule, formatDateKey(cursor)).length > 0) {
       days.push({
         dateKey: formatDateKey(cursor),
         weekday: cursor.getDay(),

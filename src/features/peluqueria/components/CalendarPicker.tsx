@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { fetchBusySlots } from "../peluqueria.client";
-import { buildSlotsForWeekday, formatDateKey, isSlotInThePast, MONTH_LABELS, WEEKDAY_LABELS } from "../peluqueria.shared";
+import { formatDateKey, isSlotInThePast, MONTH_LABELS, slotsForDate, WEEKDAY_LABELS } from "../peluqueria.shared";
 import type { PeluqueriaSchedule } from "../peluqueria.types";
 
 // "Ver más fechas" (04/12/2026, Lalita: se reserva hasta 60 dias). Calendario
@@ -67,7 +67,7 @@ export function CalendarPicker({ slug, barberId, schedule, firstKey, lastKey, se
   for (let day = 1; day <= monthEnd.getDate(); day++) {
     const date = new Date(view.year, view.month, day);
     const key = formatDateKey(date);
-    const slots = buildSlotsForWeekday(schedule, date.getDay());
+    const slots = slotsForDate(schedule, key);
     let state: "free" | "full" | "closed" = "closed";
     if (key >= firstKey && key <= lastKey && slots.length > 0) {
       const open = slots.filter((time) => !isSlotInThePast(key, time) && !busy?.has(`${key} ${time}`));
@@ -83,7 +83,7 @@ export function CalendarPicker({ slug, barberId, schedule, firstKey, lastKey, se
 
   if (pickedKey) {
     const date = keyToDate(pickedKey);
-    const slots = buildSlotsForWeekday(schedule, date.getDay());
+    const slots = slotsForDate(schedule, pickedKey);
     return createPortal(
       <div className="modal-backdrop" role="presentation" onClick={onClose}>
         <div className="modal-card calendar-card" role="dialog" aria-modal="true" aria-label="Elegí un horario" onClick={(event) => event.stopPropagation()}>

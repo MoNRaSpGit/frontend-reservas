@@ -194,6 +194,18 @@ export function saveSchedule(token: string, schedule: PeluqueriaSchedule) {
   return adminRequest(token, "/admin/schedule", "PUT", schedule, "No se pudo guardar el horario.");
 }
 
+// Dias que el local no trabaja (19/12/2026): marcar o desmarcar una fecha.
+export async function setClosedDay(token: string, date: string, closed: boolean): Promise<{ closedDates: string[]; reservationsThatDay: number }> {
+  const response = await fetch(buildUrl("/admin/closed-days"), {
+    method: "PUT",
+    headers: { ...authHeaders(token), "Content-Type": "application/json" },
+    body: JSON.stringify({ date, closed })
+  });
+  if (response.status === 401) throw new PeluqueriaUnauthorizedError("Sesión vencida");
+  if (!response.ok) throw new Error(await readMessage(response, "No se pudo guardar el día."));
+  return readJson<{ closedDates: string[]; reservationsThatDay: number }>(response);
+}
+
 export function addBarber(token: string, name: string) {
   return adminRequest(token, "/admin/barbers", "POST", { name: name.trim() }, "No se pudo agregar el peluquero.");
 }
