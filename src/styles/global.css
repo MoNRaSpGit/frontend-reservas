@@ -1509,3 +1509,12 @@ html[data-theme]:not([data-theme="dorado"]) .app-footer img { filter: brightness
 .settings-section { height: 38px; border: 0; border-radius: 10px; background: transparent; color: var(--color-muted); font-size: 13px; font-weight: 700; cursor: pointer; }
 .settings-section.is-active { background: var(--color-surface); color: var(--color-text); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
 .settings-link-inline { display: inline; padding: 0; }
+
+/* Activaciones (22/12/2026, pedido explicito): se nota entre las sub-pestañas, por poquito: dorado (el mismo
+   de las activaciones con costo) y un destello suave que pasa cada pocos segundos. */
+.settings-section.is-shine { position: relative; overflow: hidden; color: #f3d98b; box-shadow: inset 0 0 0 1px rgba(212, 160, 23, 0.55), 0 0 10px rgba(212, 160, 23, 0.2); }
+.settings-section.is-shine.is-active { color: #ffe9a8; }
+.settings-section.is-shine::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 35%; background: linear-gradient(100deg, transparent, rgba(255, 236, 170, 0.5), transparent); transform: skewX(-20deg); animation: settings-shine 4.2s ease-in-out infinite; pointer-events: none; }
+.settings-spark { position: absolute; top: 3px; right: 7px; color: #f3c64a; font-size: 9px; line-height: 1; }
+@keyframes settings-shine { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+@media (prefers-reduced-motion: reduce) { .settings-section.is-shine::after { animation: none; } }

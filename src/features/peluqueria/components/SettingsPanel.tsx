@@ -136,8 +136,10 @@ export function SettingsPanel({ token, worker, onUnauthorized, onSalonChanged }:
               ["activaciones", "Activaciones"]
             ] as Array<[SettingsSection, string]>
           ).map(([id, label]) => (
-            <button key={id} type="button" role="tab" aria-selected={section === id} className={section === id ? "settings-section is-active" : "settings-section"} onClick={() => setSection(id)}>
+            <button key={id} type="button" role="tab" aria-selected={section === id} className={(section === id ? "settings-section is-active" : "settings-section") + (id === "activaciones" ? " is-shine" : "")} onClick={() => setSection(id)}>
               {label}
+              {/* 22/12/2026: Activaciones es lo que genera plata, se nota con un brillo suave. */}
+              {id === "activaciones" ? <span className="settings-spark" aria-hidden="true">✦</span> : null}
             </button>
           ))}
         </nav>
